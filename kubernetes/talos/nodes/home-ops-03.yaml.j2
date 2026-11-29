@@ -8,8 +8,10 @@ machine:
     gpu: intel
     gpu.intel.com/i915: "true"
   install:
-    disk: /dev/sda
-    image: factory.talos.dev/nocloud-installer/cb46201fc4fbbdbb2d858749954b5207bb1a168c63b04881a24fccdfccd587d7:v1.14.5
+    # The size excludes the USB stick that boots the installer.
+    diskSelector:
+      size: ">= 200GB"
+    image: factory.talos.dev/metal-installer/5efc77fdb8d710a8ebe1f4edad612c2ab872e723f54f3f9d6a5b91c64454b2d3:v1.14.5
     wipe: false
   kernel:
     modules:
@@ -25,7 +27,7 @@ machine:
     hostname: home-ops-03
     interfaces:
       - deviceSelector:
-          hardwareAddr: bc:24:11:13:34:3e
+          hardwareAddr: e0:51:d8:14:6c:0f
         addresses:
           - 10.30.50.33/23
         routes:
@@ -44,7 +46,7 @@ name: EPHEMERAL
 provisioning:
   diskSelector:
     match: system_disk
-  maxSize: 60GiB
+  maxSize: 80GiB
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig
@@ -52,4 +54,5 @@ name: local-hostpath
 provisioning:
   diskSelector:
     match: system_disk
-  maxSize: 100GiB
+  maxSize: 140GiB
+  grow: true

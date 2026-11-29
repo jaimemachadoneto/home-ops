@@ -42,8 +42,7 @@ UCG-Fiber (PPPoE — Digi Spain)
 Proxmox Cluster (Management VLAN 98)
     ├── 10.30.3.2 — Proxmox node 1
     ├── 10.30.3.3 — Proxmox node 2
-    ├── 10.30.3.4 — Proxmox node 3
-    └── 10.30.3.5 — Proxmox node 4
+    └── 10.30.3.4 — Proxmox node 3
     VMs run in Services VLAN 50 and dual-homed into IoT VLAN 20 (HA only)
 
 Kubernetes Cluster (Services VLAN 50)
@@ -96,7 +95,6 @@ How clients reach services:
 | 10.30.3.2 | Proxmox node 1 |
 | 10.30.3.3 | Proxmox node 2 |
 | 10.30.3.4 | Proxmox node 3 |
-| 10.30.3.5 | Proxmox node 4 |
 
 **VLAN 50 — Services**
 

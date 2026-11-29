@@ -16,9 +16,6 @@ spec:
     - ip:
         address: 10.30.3.4
         port: 8006
-    - ip:
-        address: 10.30.3.5
-        port: 8006
   tls:
     insecureSkipVerify: true
 ---
