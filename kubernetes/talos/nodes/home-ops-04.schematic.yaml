@@ -5,7 +5,7 @@ customization:
     - -init_on_free # Less security, faster puter
     - -selinux # Less security, faster puter
     - apparmor=0 # Less security, faster puter
-    - i915.enable_guc=3 # Meteor Lake CPU & Intel iGPU
+    - i915.enable_guc=3 # Intel N100 iGPU
     - init_on_alloc=0 # Less security, faster puter
     - init_on_free=0 # Less security, faster puter
     - mitigations=off # Less security, faster puter
@@ -13,7 +13,7 @@ customization:
     # L2 policy (^eth.*) and multus-vpn (eth0) need the name eth0.
     - net.ifnames=0
     - security=none # Less security, faster puter
-    - sysctl.kernel.kexec_load_disabled=1 # Meteor Lake CPU & Intel iGPU
+    - sysctl.kernel.kexec_load_disabled=1 # Intel N100 iGPU
     - talos.auditd.disabled=1 # Less security, faster puter
   systemExtensions:
     officialExtensions:

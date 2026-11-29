@@ -138,7 +138,9 @@ the blueprint, client ID/secret from the app's 1Password item via
   the phone when it goes offline or backups have a problem.
 - **Cameras**: HA's Frigate integration uses `http://10.30.50.205:5000`;
   go2rtc aliases `garagem`/`entrada` (H.264 sub-streams, none for Escritorio:
-  that camera limits sessions); WebRTC via hostPort 8555 on home-ops-03;
+  that camera limits sessions); WebRTC via hostPort 8555 on the GPU node
+  that runs Frigate (home-ops-04, failover home-ops-03; both IPs in
+  `webrtc.candidates`);
   dashboards use Advanced Camera Card (MSE through HA, ~1-2 s).
 - **SSO**: forward auth on 31 apps ([authentik-sso.md](authentik-sso.md));
   API paths of the download apps bypass it for phone apps; Paperless OIDC

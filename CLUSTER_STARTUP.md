@@ -1,12 +1,12 @@
 # Kubernetes Cluster Startup Procedure
 
 **Date Shutdown:** 2026-03-01
-**Cluster:** home-ops (4-node Talos cluster with Rook-Ceph storage)
+**Cluster:** home-ops (5-node Talos cluster with Rook-Ceph storage)
 
 ## Cluster Configuration Summary
 
-- **Control-plane nodes:** home-ops-00 (10.30.4.1), home-ops-01 (10.30.4.2), home-ops-02 (10.30.4.3)
-- **Worker nodes:** home-ops-03 (10.30.4.4)
+- **Control-plane nodes:** home-ops-00 (10.30.50.20), home-ops-01 (10.30.50.21), home-ops-02 (10.30.50.22). VMs on Proxmox.
+- **Worker nodes:** home-ops-03 (10.30.50.33) and home-ops-04 (10.30.50.35). Intel N100 GPU workers on bare metal. Frigate prefers home-ops-04.
 - **Storage:** Rook-Ceph (3-way replication across home-ops-00, home-ops-01, home-ops-02)
 - **Ceph OSDs:** 3 OSDs on `/dev/sdb` (1 per control-plane node)
 
@@ -24,10 +24,11 @@
 
 Power on nodes in this specific order, waiting for each to fully boot before starting the next:
 
-1. **home-ops-00** (10.30.4.1) - Wait 2-3 minutes for full boot
-2. **home-ops-01** (10.30.4.2) - Wait 2-3 minutes for full boot
-3. **home-ops-02** (10.30.4.3) - Wait 2-3 minutes for full boot
-4. **home-ops-03** (10.30.4.4) - Wait 2-3 minutes for full boot
+1. **home-ops-00** (10.30.50.20) - Wait 2-3 minutes for full boot
+2. **home-ops-01** (10.30.50.21) - Wait 2-3 minutes for full boot
+3. **home-ops-02** (10.30.50.22) - Wait 2-3 minutes for full boot
+4. **home-ops-03** (10.30.50.33) - Wait 2-3 minutes for full boot
+5. **home-ops-04** (10.30.50.35) - Wait 2-3 minutes for full boot
 
 ### Step 2: Verify Node Status
 
@@ -37,15 +38,16 @@ kubectl get nodes
 
 # Expected output: All nodes should show STATUS=Ready
 # NAME          STATUS   ROLES           AGE   VERSION
-# home-ops-00   Ready    control-plane   XXd   v1.35.1
-# home-ops-01   Ready    control-plane   XXd   v1.35.1
-# home-ops-02   Ready    control-plane   XXd   v1.35.1
-# home-ops-03   Ready    <none>          XXd   v1.35.1
+# home-ops-00   Ready    control-plane   XXd   v1.37.2
+# home-ops-01   Ready    control-plane   XXd   v1.37.2
+# home-ops-02   Ready    control-plane   XXd   v1.37.2
+# home-ops-03   Ready    <none>          XXd   v1.37.2
+# home-ops-04   Ready    <none>          XXd   v1.37.2
 ```
 
 If nodes don't appear Ready, check Talos status:
 ```bash
-talosctl -n 10.30.4.1,10.30.4.2,10.30.4.3,10.30.4.4 health
+talosctl -n 10.30.50.20,10.30.50.21,10.30.50.22,10.30.50.33,10.30.50.35 health
 ```
 
 ### Step 3: Verify Ceph Cluster Status
@@ -102,7 +104,7 @@ If you see HEALTH_WARN, check the specific warnings. Common warnings after resta
 ### Step 6: Uncordon All Nodes
 
 ```bash
-kubectl uncordon home-ops-00 home-ops-01 home-ops-02 home-ops-03
+kubectl uncordon home-ops-00 home-ops-01 home-ops-02 home-ops-03 home-ops-04
 ```
 
 Verify:
@@ -144,8 +146,8 @@ kubectl get pvc -A | grep -v Bound
 Check that critical services are running:
 
 ```bash
-# Ingress controllers
-kubectl -n network get pods -l app.kubernetes.io/name=ingress-nginx
+# Gateways (envoy-internal, envoy-external) and cloudflared
+kubectl -n network get pods
 
 # Database
 kubectl -n database get pods
@@ -164,11 +166,11 @@ kubectl -n downloads get pods
 
 ```bash
 # Check Talos service status
-talosctl -n 10.30.4.X service
+talosctl -n 10.30.50.X service
 
 # Check logs
-talosctl -n 10.30.4.X dmesg
-talosctl -n 10.30.4.X logs kubelet
+talosctl -n 10.30.50.X dmesg
+talosctl -n 10.30.50.X logs kubelet
 ```
 
 ### Ceph Not Healthy
@@ -277,4 +279,4 @@ kubectl -n rook-ceph get service rook-ceph-mgr-dashboard
 ---
 
 **Created by:** Claude Code Assistant
-**Last updated:** 2026-03-01
+**Last updated:** 2026-11-29 (node IPs, home-ops-04, gateways)
