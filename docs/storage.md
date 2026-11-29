@@ -99,7 +99,7 @@
 | **paperless**                                | selfhosted            | PVC (15Gi: SQLite DB, index, all documents) | `ceph-block` | Yes             |
 | **paperless-ai**                             | selfhosted            | PVC (1Gi)                             | `ceph-block`       | Yes                |
 | **paperless-gpt**                            | selfhosted            | PVC (1Gi)                             | `ceph-block`       | Yes                |
-| **rclone (syncDocumentsJaime)**              | selfhosted            | NFS (10.30.10.11)                     | NFS direct         | No                 |
+| **rclone (Deployment `rclone`)**             | selfhosted            | NFS (10.30.10.11)                     | NFS direct         | No                 |
 | **rclone (syncDocumentsMonica)**             | selfhosted            | NFS (10.30.10.11)                     | NFS direct         | No                 |
 | **searxng**                                  | selfhosted            | emptyDir only                         | —                  | No                 |
 | **kopia**                                    | system                | emptyDir (temp)                       | —                  | No                 |

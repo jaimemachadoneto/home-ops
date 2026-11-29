@@ -1,67 +1,80 @@
-apiVersion: batch/v1
-kind: CronJob
+---
+# A Deployment, not a CronJob, so that the zeroscaler HPA can stop it when
+# the NAS is down. An HPA cannot scale a CronJob.
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: rclone-move-one-drive-jaime
-  namespace: selfhosted
+  name: rclone
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
-  schedule: "*/1 * * * *"
-  concurrencyPolicy: Forbid
-  successfulJobsHistoryLimit: 0
-  failedJobsHistoryLimit: 0
-  jobTemplate:
+  replicas: 1
+  # One mover only: two pods could move the same file at the same time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: rclone
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rclone
     spec:
-      template:
-        spec:
-          activeDeadlineSeconds: 40
-          restartPolicy: OnFailure
-          terminationGracePeriodSeconds: 60
-          successfulJobsHistoryLimit: 0
-          failedJobsHistoryLimit: 0
-          containers:
-            - name: rclone
-              image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
-              args:
-                - move
-                - /data/DocOnedrive/jaime
-                - Onedrive-Jaime:/AutoScan
-                - --delete-during
-                - --min-age=1m
-                - --log-level=INFO
-                - --config=/config/rclone/rclone.conf
-                - --cache-dir=/vfsCache
-              resources:
-                requests:
-                  cpu: 100m
-                  memory: 128Mi
-                limits:
-                  cpu: 200m
-                  memory: 1Gi
-              volumeMounts:
-                - name: rclone-config
-                  mountPath: /config/rclone
-                  readOnly: true
-                - name: vfs-cache
-                  mountPath: /vfsCache
-                - name: paperless
-                  mountPath: /data/Documents
-                  readOnly: true
-                - name: doc-one-drive
-                  mountPath: /data/DocOnedrive
-          volumes:
+      # Gives a move that runs time to end before the kill.
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: rclone
+          image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+          # The shell is PID 1. The trap ends the loop at the next sleep, so
+          # that a stop does not interrupt a move.
+          command:
+            - /bin/sh
+            - -c
+            - |
+              trap 'exit 0' TERM
+              while true; do
+                rclone move /data/DocOnedrive/jaime Onedrive-Jaime:/AutoScan \
+                  --delete-during \
+                  --min-age=1m \
+                  --log-level=INFO \
+                  --config=/config/rclone/rclone.conf \
+                  --cache-dir=/vfsCache
+                sleep 60 &
+                wait $!
+              done
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 1Gi
+          volumeMounts:
             - name: rclone-config
-              secret:
-                secretName: rclone-secret       # name of the Kubernetes Secret (created by ExternalSecret or kubectl)
-                items:
-                  - key: RCLONE_CONF
-                    path: rclone.conf
-                defaultMode: 0440
+              mountPath: /config/rclone
+              readOnly: true
             - name: vfs-cache
-              emptyDir: {}
+              mountPath: /vfsCache
             - name: paperless
-              nfs:
-                server: nas.jaimenet.com
-                path: /mnt/Data1/Documents
+              mountPath: /data/Documents
+              readOnly: true
             - name: doc-one-drive
-              nfs:
-                server: nas.jaimenet.com
-                path: /mnt/Data1/ScannedFiles
+              mountPath: /data/DocOnedrive
+      volumes:
+        - name: rclone-config
+          secret:
+            secretName: rclone-secret
+            items:
+              - key: RCLONE_CONF
+                path: rclone.conf
+            defaultMode: 0440
+        - name: vfs-cache
+          emptyDir: {}
+        - name: paperless
+          nfs:
+            server: nas.jaimenet.com
+            path: /mnt/Data1/Documents
+        - name: doc-one-drive
+          nfs:
+            server: nas.jaimenet.com
+            path: /mnt/Data1/ScannedFiles
