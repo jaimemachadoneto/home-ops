@@ -27,10 +27,9 @@ machine:
     hostname: home-ops-04
     interfaces:
       - deviceSelector:
-          # TODO: write the MAC of the physical NIC (talosctl get links --insecure).
-          hardwareAddr: 00:00:00:00:00:00
+          hardwareAddr: 00:e0:4c:08:8a:77
         addresses:
-          - 10.30.50.34/23
+          - 10.30.50.35/23
         routes:
           - network: 0.0.0.0/0
             gateway: 10.30.50.1
