@@ -19,6 +19,9 @@ kind: Probe
 metadata:
   name: nfs
 spec:
+  # A label selector cannot hold the "/" of the default job name
+  # probe/observability/nfs, and the NAS guard HPA selects by this job.
+  jobName: nfs_probe
   module: tcp_connect
   prober:
     url: blackbox-exporter.observability.svc.cluster.local:9115
