@@ -25,7 +25,8 @@ Ask the user for each fact that the request does not state:
 2. The image and its tag. Read the tag from the upstream release page.
 3. The port, and if the app gets a route: `envoy-internal` (default) or
    `envoy-external` (public).
-4. The state: does the app keep files? Then it gets `volsync`.
+4. The state: does the app keep files? Then it gets `volsync`. Does it
+   mount an NFS share of the NAS? Then it gets `zeroscaler`.
 5. The secrets: the name of the 1Password item and the exact names of its
    fields. Do not guess a field name. A wrong name can give an empty value
    in the Secret, and the app then fails later with a different error.
@@ -48,6 +49,12 @@ Copy `kubernetes/apps/selfhosted/atuin/ks.yaml`, then change it:
   variables are in `kubernetes/components/volsync/`.
 - An app with no state: remove `components`, the `rook-ceph-cluster`
   dependency and the `VOLSYNC_*` values.
+- An app that mounts an NFS share of the NAS: add
+  `../../../../components/zeroscaler` to `components`. Its HPA scales the
+  Deployment `${APP}` to 0 when `probe_success{job="nfs_probe"}` is 0, so
+  that the pod does not wait on a mount that does not answer. The
+  controller must be a Deployment or a StatefulSet (`CONTROLLER`), not a
+  CronJob. Do not set `replicas` other than 1.
 - An app with Postgres: see step 4. Do not use `spec.patches` in `ks.yaml`:
   `cluster-apps` replaces that list with the HelmRelease defaults, so the
   patch never applies. Put a patch in a component next to the app (see

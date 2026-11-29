@@ -10,7 +10,7 @@ also apply here. This file gives the rules of this repository only.
 | --- | --- |
 | `kubernetes/apps/<namespace>/<app>/` | One app: `ks.yaml` (the Flux Kustomization) and `app/` (the HelmRelease and its resources) |
 | `kubernetes/apps/<namespace>/kustomization.yaml` | The list of the apps of a namespace, and the components of the namespace |
-| `kubernetes/components/` | Kustomize components: `volsync`, `cluster-secrets`, `flux-alerts`, `gpu`, `keda/nas-nfs-scaler`, `cnpg` (a Postgres cluster for one app) |
+| `kubernetes/components/` | Kustomize components: `volsync`, `cluster-secrets`, `flux-alerts`, `gpu`, `zeroscaler` (stops an app when the NAS is down), `cnpg` (a Postgres cluster for one app) |
 | `kubernetes/flux/cluster/ks.yaml` | The Flux entry point, and the HelmRelease defaults that it adds to each app |
 | `kubernetes/talos/` | The Talos machine config template (`machineconfig.yaml.j2`), a node file and a schematic for each node, and `mod.just` |
 | `kubernetes/bootstrap/` | The Helmfile and the recipes that start a new cluster |
@@ -48,6 +48,9 @@ Use `just` for the operational commands (`just --list`).
   `kubernetes/components/cnpg` (`pg18`, plus `initdb` for a new app until its
   first backup). The app depends on `cloudnative-pg-barman-cloud` (namespace
   `database`). Do not add a database to the old shared cluster `postgres16`.
+  The `add-app` skill gives the steps.
+- An app that mounts an NFS share of the NAS uses the `zeroscaler`
+  component. Its HPA scales the Deployment to 0 when the NFS probe fails.
   The `add-app` skill gives the steps.
 - Do not put `spec.patches` in the `ks.yaml` of an app: `cluster-apps`
   replaces that list with the HelmRelease defaults. Put the patch in a

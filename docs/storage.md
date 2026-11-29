@@ -107,6 +107,31 @@
 
 ---
 
+## NAS guard (zeroscaler)
+
+A pod that mounts an NFS share waits when the NAS does not answer. So each
+app with an NFS mount has the component `kubernetes/components/zeroscaler`:
+
+- The `nfs` Probe of blackbox-exporter connects to `nas:2049` each minute
+  (`probe_success{job="nfs_probe"}`).
+- prometheus-adapter gives this value to Kubernetes as the external metric
+  `probe_success`, as `max_over_time(...[1m])`.
+- The HPA `${APP}` (`minReplicas: 0`, `maxReplicas: 1`) scales the app to 0
+  when the value is 0, and back to 1 when it is 1. `HPAScaleToZero` is on by
+  default in Kubernetes v1.37.
+
+The apps with the guard: qbittorrent, frigate, audiobookshelf, booklore,
+filebrowser, paperless, kopia and nix-cache. rclone is a CronJob, and an HPA
+cannot scale a CronJob, so it has no guard yet.
+
+The window holds one sample, so one failed probe stops all the apps. If
+this occurs when the NAS is up, make the window `[3m]` in
+`kubernetes/apps/observability/prometheus-adapter/app/helmrelease.yaml`.
+
+To see the state: `kubectl get hpa -A`.
+
+---
+
 ## Volsync Backup Details
 
 - **Schedule**: Hourly
