@@ -63,8 +63,10 @@ spec:
     # bursts, and the system pods of that node waited for CPU (2026-11-29).
     limits:
       cpu: "1"
+    # A job uses up to 1 CPU. With a request of 100m the scheduler did not
+    # see that, and put 87 of 128 jobs in one day on home-ops-01.
     requests:
-      cpu: 100m
+      cpu: 500m
       memory: 128Mi
   schedule: 0 * * * *
   secretRef: lab-assistant-jmn-labs
