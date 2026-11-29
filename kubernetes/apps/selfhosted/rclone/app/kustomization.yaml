@@ -6,3 +6,4 @@ resources:
   - ./syncDocumentsJaime.yaml
   # - ./syncDocumentsMonica.yaml
   - ./externalsecret.yaml
+  - ./prometheusrule.yaml

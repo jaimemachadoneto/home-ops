@@ -33,12 +33,18 @@ spec:
             - |
               trap 'exit 0' TERM
               while true; do
-                rclone move /data/DocOnedrive/jaime Onedrive-Jaime:/AutoScan \
+                # The alert RcloneMoveFailing fires when this time gets old.
+                if rclone move /data/DocOnedrive/jaime Onedrive-Jaime:/AutoScan \
                   --delete-during \
                   --min-age=1m \
                   --log-level=INFO \
                   --config=/config/rclone/rclone.conf \
-                  --cache-dir=/vfsCache
+                  --cache-dir=/vfsCache; then
+                  printf 'rclone_last_success_timestamp_seconds %s\n' "$(date +%s)" > /tmp/metric
+                  wget -q -O /dev/null --post-file=/tmp/metric \
+                    http://pushgateway.observability.svc.cluster.local:9091/metrics/job/rclone-onedrive-jaime \
+                    || echo "push to the Pushgateway failed"
+                fi
                 sleep 60 &
                 wait $!
               done

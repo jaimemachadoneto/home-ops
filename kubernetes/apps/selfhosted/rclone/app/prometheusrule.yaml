@@ -1,0 +1,34 @@
+---
+# rclone renews the OneDrive token from the refresh token in 1Password at
+# each run. If Microsoft stops that token, each move fails, and the scans
+# stay in ScannedFiles/jaime on the NAS with no other sign.
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: rclone
+spec:
+  groups:
+    - name: rclone.rules
+      rules:
+        - alert: RcloneMoveFailing
+          annotations:
+            summary: >-
+              The rclone move to OneDrive has not succeeded for more than
+              1 hour, or reports no result. Read the log of
+              deploy/rclone (selfhosted). For "invalid_grant", run
+              `rclone config reconnect Onedrive-Jaime:` and put the new
+              rclone.conf in the 1Password item rclone.
+          # The zeroscaler HPA stops rclone when the NAS is down: no alert
+          # then. The Pushgateway keeps the value in memory only, so a
+          # restart of it with failing moves gives no series: absent() covers
+          # that case.
+          expr: |
+            (
+              (time() - max(rclone_last_success_timestamp_seconds{job="rclone-onedrive-jaime"})) > 3600
+              or absent(rclone_last_success_timestamp_seconds{job="rclone-onedrive-jaime"})
+            )
+            and on () kube_deployment_spec_replicas{namespace="selfhosted", deployment="rclone"} > 0
+          for: 15m
+          labels:
+            severity: warning
