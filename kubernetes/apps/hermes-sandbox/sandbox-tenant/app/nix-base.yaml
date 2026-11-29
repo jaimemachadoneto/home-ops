@@ -139,7 +139,7 @@ spec:
                   - matchExpressions:
                       - key: kubernetes.io/hostname
                         operator: NotIn
-                        values: [home-ops-03]
+                        values: [home-ops-03, home-ops-04]
           initContainers:
             # The volume at /nix must hold the store before Nix runs, so the copy has its own
             # step with the volume at /data.

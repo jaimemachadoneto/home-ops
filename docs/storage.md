@@ -49,7 +49,10 @@
 | home-ops-02 | `/dev/sda` | `sda4`    | ~105 GB | EPHEMERAL            |
 | home-ops-02 | `/dev/sdb` | —         | ~350 GB | Ceph OSD             |
 | home-ops-02 | `/dev/sdc` | `sdc1`    | ~150 GB | local-hostpath       |
-| home-ops-03 | `/dev/sda` | —         | —       | System only (worker) |
+| home-ops-03 | `nvme0n1`  | —         | ~80 GB  | EPHEMERAL (GPU worker) |
+| home-ops-03 | `nvme0n1`  | —         | ~140 GB | local-hostpath       |
+| home-ops-04 | `nvme0n1`  | —         | ~100 GB | EPHEMERAL (GPU worker) |
+| home-ops-04 | `nvme0n1`  | —         | ~300 GB | local-hostpath       |
 
 ---
 

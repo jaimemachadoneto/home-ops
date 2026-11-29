@@ -55,8 +55,10 @@ Jaime Machado Leite — Barcelona, Spain.
 ### Kubernetes
 
 - home-ops-00 to home-ops-02 run as VMs on Proxmox
-- home-ops-03 runs Talos on bare metal. Its switch port is an access port on
-  VLAN 50, and `net.ifnames=0` keeps its NIC name `eth0`
+- home-ops-03 (8 GB) and home-ops-04 (16 GB) run Talos on bare metal. Both
+  are Intel N100 GPU workers. Their switch ports are access ports on VLAN 50,
+  and `net.ifnames=0` keeps the NIC name `eth0`
+- Frigate prefers home-ops-04. home-ops-03 is its failover node
 - All nodes on **VLAN 50 (Services)** only — single NIC
 - CNI: **Cilium** with Gateway API, LB IPAM, and L2 announcements enabled
 - Service mesh: **Istio**

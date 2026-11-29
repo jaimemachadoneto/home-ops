@@ -22,8 +22,31 @@ spec:
             - key: dedicated
               operator: Equal
               value: gpu
+            # Move to the other GPU node 30 s after a node failure, not after
+            # the default 300 s.
+            - key: node.kubernetes.io/not-ready
+              operator: Exists
+              effect: NoExecute
+              tolerationSeconds: 30
+            - key: node.kubernetes.io/unreachable
+              operator: Exists
+              effect: NoExecute
+              tolerationSeconds: 30
           nodeSelector:
             gpu: intel
+          # home-ops-04 has more memory. home-ops-03 is the failover node.
+          affinity:
+            nodeAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  preference:
+                    matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: In
+                        values:
+                          - home-ops-04
+          # On a failover, Frigate can evict overflow pods on the other GPU node.
+          priorityClassName: homelab-critical
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -36,10 +59,10 @@ spec:
                   name: frigate-secret
             # WebRTC media must reach go2rtc directly: through the LoadBalancer
             # (Cilium DSR, announced from another node) the UDP flow breaks
-            # after the handshake. go2rtc advertises home-ops-03's IP
-            # (webrtc.candidates in Frigate's config); Frigate is pinned there by
-            # its gpu nodeSelector, and the controller uses Recreate, so the
-            # hostPort never clashes with a second pod.
+            # after the handshake. go2rtc advertises the IPs of both GPU nodes
+            # (webrtc.candidates in Frigate's config), and the client uses the
+            # one that answers. The controller uses Recreate, so the hostPort
+            # never clashes with a second pod.
             ports:
               - name: webrtc-tcp-host
                 containerPort: 8555
@@ -67,7 +90,8 @@ spec:
                 - name: gpu
               requests:
                 cpu: 200m
-                memory: 1Gi
+                # Frigate uses about 3.4 GiB.
+                memory: 3584Mi
               limits:
                 memory: 6Gi
     service:

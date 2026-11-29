@@ -41,8 +41,9 @@ spec:
         # One runner on each node. On 2026-11-20 the runners of a devBase CI
         # run filled the disk of home-ops-00, and the kubelet stopped the
         # control plane of that node.
-        # home-ops-03 is the GPU node and gets no CI work. Its taint alone
-        # does not keep runners off if the taint changes, so exclude it here.
+        # home-ops-03 and home-ops-04 are the GPU nodes and get no CI work.
+        # Their taint alone does not keep runners off if the taint changes, so
+        # exclude them here.
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
@@ -52,6 +53,7 @@ spec:
                       operator: NotIn
                       values:
                         - home-ops-03
+                        - home-ops-04
         topologySpreadConstraints:
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname

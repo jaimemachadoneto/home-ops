@@ -48,7 +48,7 @@ spec:
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
-        # home-ops-03 is the GPU node and gets no CI work.
+        # home-ops-03 and home-ops-04 are the GPU nodes and get no CI work.
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
@@ -58,6 +58,7 @@ spec:
                       operator: NotIn
                       values:
                         - home-ops-03
+                        - home-ops-04
         containers:
           - name: runner
             image: ghcr.io/home-operations/actions-runner:2.338.2@sha256:2dd7caa094a425c041539447cb0e6ae63cda10b5242773764683b695b8fa5613
