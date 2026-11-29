@@ -59,6 +59,10 @@ spec:
   image: ghcr.io/renovatebot/renovate:44.31.0@sha256:bb8dbd817302a65fd0daea5601a27e4e0124172eb2fea25cf724d3a79b09e044
   parallelism: 5
   resources:
+    # Five jobs in parallel with no CPU limit took the cores of one node in
+    # bursts, and the system pods of that node waited for CPU (2026-11-29).
+    limits:
+      cpu: "1"
     requests:
       cpu: 100m
       memory: 128Mi

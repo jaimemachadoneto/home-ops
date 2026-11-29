@@ -81,3 +81,27 @@ spec:
                 cpu: "1.0"
                 memory: "2Gi"
                 ephemeral-storage: "5Gi"
+  postRenderers:
+    - kustomize:
+        patches:
+          # The Docker builds run in the dind sidecar, and the chart has no
+          # value for its resources. Without a CPU limit, a build took all
+          # the cores of home-ops-01 for short bursts, and Prometheus,
+          # CoreDNS and the API server waited for CPU (2026-11-29).
+          # The test stops the patch if the chart moves dind to another
+          # index. Set the request too: with a limit only, the request
+          # becomes equal to the limit.
+          - target:
+              group: actions.github.com
+              kind: AutoscalingRunnerSet
+            patch: |-
+              - op: test
+                path: /spec/template/spec/initContainers/1/name
+                value: dind
+              - op: add
+                path: /spec/template/spec/initContainers/1/resources
+                value:
+                  limits:
+                    cpu: "2"
+                  requests:
+                    cpu: 100m
