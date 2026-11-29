@@ -121,8 +121,8 @@ app with an NFS mount has the component `kubernetes/components/zeroscaler`:
   default in Kubernetes v1.37.
 
 The apps with the guard: qbittorrent, frigate, audiobookshelf, booklore,
-filebrowser, paperless, kopia and nix-cache. rclone is a CronJob, and an HPA
-cannot scale a CronJob, so it has no guard yet.
+filebrowser, paperless, kopia, nix-cache and rclone. An HPA cannot scale a
+CronJob, so rclone is a Deployment that runs `rclone move` in a loop.
 
 The window holds one sample, so one failed probe stops all the apps. If
 this occurs when the NAS is up, make the window `[3m]` in
