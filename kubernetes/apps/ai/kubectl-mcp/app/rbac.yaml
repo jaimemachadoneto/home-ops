@@ -74,7 +74,6 @@ rules:
       - csi.ceph.io
       - discovery.k8s.io
       - dragonflydb.io
-      - eventing.keda.sh
       - events.k8s.io
       - external-secrets.io
       - externaldns.k8s.io
@@ -88,7 +87,6 @@ rules:
       - helm.toolkit.fluxcd.io
       - inference.llmkube.dev
       - k8s.cni.cncf.io
-      - keda.sh
       - kustomize.toolkit.fluxcd.io
       - litellm.home-operations.com
       - metrics.k8s.io

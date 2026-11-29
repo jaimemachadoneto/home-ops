@@ -16,13 +16,12 @@ INFRA = {  # id: (label, group, note, evidence path, line)
  'igpu': ('Intel GPU (DRA)', 'ai', 'Claimed by Frigate only', 'kubernetes/components/gpu/resourceclaimtemplate.yaml', 1),
  'eso': ('External Secrets', 'platform', '1Password-backed secrets', 'kubernetes/apps/external-secrets/kustomization.yaml', 11),
  'route': ('Gateways (Envoy/nginx)', 'platform', 'HTTPRoutes behind cloudflared and Authentik', 'kubernetes/apps/network/cloudflared/app/helmrelease.yaml', 18),
- 'keda': ('KEDA NAS scaler', 'platform', 'Scales apps on an NFS probe', 'kubernetes/components/keda/nas-nfs-scaler/scaledobject.yaml', 20),
 }
-SHORT = {'nas': 'NAS', 'ceph': 'Ceph', 'openebs': 'OpenEBS', 'volsync': 'VolSync', 'postgres': 'Postgres', 'dragonfly': 'Dragonfly', 'litellm': 'LiteLLM', 'aihost': 'AI host', 'igpu': 'iGPU', 'eso': 'Secrets', 'route': 'Gateway', 'keda': 'KEDA'}
+SHORT = {'nas': 'NAS', 'ceph': 'Ceph', 'openebs': 'OpenEBS', 'volsync': 'VolSync', 'postgres': 'Postgres', 'dragonfly': 'Dragonfly', 'litellm': 'LiteLLM', 'aihost': 'AI host', 'igpu': 'iGPU', 'eso': 'Secrets', 'route': 'Gateway'}
 PAT = {'nas': r'nas\.jaimenet\.com', 'ceph': r'ceph-block|ceph-filesystem', 'openebs': r'openebs-hostpath',
  'volsync': r'components/volsync', 'postgres': r'postgres16|postgres-init', 'dragonfly': r'dragonfly\.database',
  'litellm': r'litellm\.ai\.svc|litellm:4000', 'aihost': r'ai\.local|10\.30\.50\.13', 'igpu': r'components/gpu',
- 'eso': r'kind: ExternalSecret', 'route': r'kind: HTTPRoute|kind: Ingress|gethomepage\.dev/enabled', 'keda': r'components/keda'}
+ 'eso': r'kind: ExternalSecret', 'route': r'kind: HTTPRoute|kind: Ingress|gethomepage\.dev/enabled'}
 NS, svcs = [], []
 for ks in sorted(glob.glob('kubernetes/apps/*/kustomization.yaml')):
     ns = ks.split('/')[2]; NS.append(ns)

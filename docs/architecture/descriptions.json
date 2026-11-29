@@ -115,7 +115,6 @@
  "system-controllers/snapshot-controller": "CSI snapshots",
  "system-upgrade/tuppr": "Upgrade controller",
  "system/descheduler": "Rebalances pods",
- "system/keda": "Event-driven autoscaling",
  "system/kopia": "Backup repo on NAS",
  "system/ksgate": "ksgate controller",
  "system/reloader": "Restarts on config change",
