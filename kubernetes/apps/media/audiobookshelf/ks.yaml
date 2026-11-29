@@ -10,7 +10,6 @@ spec:
       app.kubernetes.io/name: audiobookshelf
   components:
     - ../../../../components/volsync
-    - ../../../../components/keda/nas-nfs-scaler
   dependsOn:
     - name: intel-gpu-resource-driver
       namespace: kube-system
