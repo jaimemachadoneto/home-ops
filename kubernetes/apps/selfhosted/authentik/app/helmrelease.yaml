@@ -79,14 +79,24 @@ spec:
             gethomepage.dev/icon: si-grafana.svg
             gethomepage.dev/name: SSO
             gethomepage.dev/app: authentik
+            # The route `internal` gives the LAN record. One route on both
+            # gateways gave a CNAME with two targets, and UniFi keeps only
+            # one, so external-dns wrote the record again in each loop.
+            home-ops.io/lan-dns: skip
+          parentRefs:
+            - group: gateway.networking.k8s.io
+              kind: Gateway
+              name: envoy-external
+              namespace: network
+              sectionName: https
+        internal:
+          enabled: true
+          hostnames:
+            - sso.${SECRET_DOMAIN}
           parentRefs:
             - group: gateway.networking.k8s.io
               kind: Gateway
               name: envoy-internal
-              namespace: network
-            - group: gateway.networking.k8s.io
-              kind: Gateway
-              name: envoy-external
               namespace: network
               sectionName: https
       # The chart's key is `env`, not `extraEnv` (verified against the chart's
