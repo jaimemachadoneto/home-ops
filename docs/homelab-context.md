@@ -32,7 +32,7 @@ Jaime Machado Leite — Barcelona, Spain.
 | 10.30.2.1 | UCG-Fiber |
 | 10.30.3.2 | Proxmox node 1 |
 | 10.30.3.3 | Proxmox node 2 |
-| 10.30.3.4 | Proxmox node 3 |
+| 10.30.3.5 | Proxmox node 4 (jmn-medusa) |
 | 10.30.20.5 | Home Assistant (IoT NIC) |
 | 10.30.50.5 | Home Assistant (Services NIC — primary) |
 | 10.30.50.6 | Plex VM |
@@ -48,7 +48,7 @@ Jaime Machado Leite — Barcelona, Spain.
 ### Hypervisor
 
 - **Proxmox VE** — 3-node cluster
-- Nodes on **VLAN 98 (Management)**: `10.30.3.2` – `10.30.3.4`
+- Nodes on **VLAN 98 (Management)**: `10.30.3.2`, `10.30.3.3`, `10.30.3.5`
 - Host switch port is a trunk carrying VLANs 98, 50, 20
 - Bridge: `vmbr0`, VLAN-aware, `bridge-vids 2-4094`
 
