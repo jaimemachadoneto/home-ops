@@ -3,11 +3,10 @@
 apiVersion: observability.giantswarm.io/v1alpha2
 kind: Silence
 metadata:
-  name: nas-memory-usage
+  name: hpa-maxed-out
 spec:
+  # The zeroscaler HPAs have maxReplicas 1, so each one is at its maximum
+  # when the NAS is up.
   matchers:
     - name: alertname
       value: KubeHpaMaxedOut
-    - name: horizontalpodautoscaler
-      value: keda-hpa-.*
-      matchType: "=~"

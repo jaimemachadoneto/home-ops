@@ -5,4 +5,4 @@ kind: Kustomization
 resources:
   - ./cephnodediskspacewarning.yaml
   - ./nas_memory_usage.yaml
-  - ./keda_hpa_maxed_out.yaml
+  - ./hpa_maxed_out.yaml
