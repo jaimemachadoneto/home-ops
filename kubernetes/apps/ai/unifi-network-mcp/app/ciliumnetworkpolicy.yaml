@@ -1,6 +1,6 @@
 ---
 # The UniFi Network MCP server has no login of its own, and it can read the
-# network. Only the LiteLLM MCP gateway can call it. The server can call only
+# whole network with its View Only account. Only the LiteLLM MCP gateway can call it. The server can call only
 # the UniFi controller (and DNS).
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2

@@ -1,8 +1,9 @@
 ---
 # The UniFi Network MCP server through the LiteLLM MCP gateway. It reads the
-# UniFi Network controller with an API key only, so it has the read tools
-# only. The server has no login of its own: the only gate is the MCP
-# permission of the LiteLLM key.
+# UniFi Network controller with an API key and a View Only account.
+# UNIFI_READ_ONLY refuses each write, and the role of the account refuses it
+# again on the controller. The server has no login of its own: the only gate
+# is the MCP permission of the LiteLLM key.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMMCPServer
@@ -32,6 +33,10 @@ spec:
       # The controller has a self-signed certificate on its IP address.
       - name: UNIFI_NETWORK_VERIFY_SSL
         value: "false"
+      # Agents read the network and never change it. No UNIFI_POLICY_* value
+      # overrides this switch.
+      - name: UNIFI_READ_ONLY
+        value: "true"
     envFrom:
       - secretRef:
           name: unifi-network-mcp-secret
