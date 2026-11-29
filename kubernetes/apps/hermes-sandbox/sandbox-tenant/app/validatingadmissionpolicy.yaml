@@ -163,10 +163,11 @@ spec:
           has(term.matchExpressions) &&
           term.matchExpressions.exists(e,
             e.key == 'kubernetes.io/hostname' && e.operator == 'NotIn' &&
-            has(e.values) && 'home-ops-03' in e.values))
+            has(e.values) && 'home-ops-03' in e.values &&
+            'home-ops-04' in e.values))
       message: >-
-        A sandbox pod has a required node affinity that excludes the node
-        home-ops-03 in each term.
+        A sandbox pod has a required node affinity that excludes the GPU nodes
+        home-ops-03 and home-ops-04 in each term.
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
