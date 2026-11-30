@@ -43,8 +43,9 @@ metadata:
   name: renovate-jmn-job
   namespace: renovate
 spec:
-  # The public repositories run on GitHub-hosted runners
-  # (.github/workflows/renovate.yaml). Keep the two lists the same.
+  # These public repositories run Renovate on GitHub-hosted runners:
+  # home-ops in .github/workflows/renovate.yaml, containers in its own
+  # repository.
   discoveryFilters:
     - jaimemachado/*
     - jaimemachadoneto/*

@@ -1,9 +1,10 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-# Renovate for the public repositories, on GitHub-hosted runners: they are
-# free for a public repository, and the cluster does not carry these jobs.
-# The renovate-operator in the cluster runs the private repositories and
-# excludes the ones below (kubernetes/apps/renovate/renovate-operator/jobs).
+# Renovate for this repository, on GitHub-hosted runners: they are free for
+# a public repository, and the cluster does not carry this job. The
+# renovate-operator in the cluster runs the private repositories and
+# excludes this one (kubernetes/apps/renovate/renovate-operator/jobs).
+# jaimemachadoneto/containers has its own Renovate workflow.
 name: Renovate
 
 on:
@@ -35,7 +36,6 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: |
             home-ops
-            containers
 
       - name: Renovate
         uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
@@ -44,8 +44,7 @@ jobs:
           LOG_LEVEL: info
           RENOVATE_ALLOWED_COMMANDS: '["pnpm run bundle"]'
           RENOVATE_PLATFORM_COMMIT: "true"
-          # Keep this list the same as the exclusions of the operator job.
-          RENOVATE_REPOSITORIES: '["jaimemachadoneto/home-ops", "jaimemachadoneto/containers"]'
+          RENOVATE_REPOSITORIES: '["jaimemachadoneto/home-ops"]'
         with:
           # The same image as the operator job, so that both run one version.
           renovate-version: 44.31.0@sha256:bb8dbd817302a65fd0daea5601a27e4e0124172eb2fea25cf724d3a79b09e044
