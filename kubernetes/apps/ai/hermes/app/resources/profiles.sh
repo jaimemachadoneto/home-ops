@@ -190,7 +190,9 @@ profile() {
 
 T1=/mnt/secrets/claude/token
 T2=/mnt/secrets/claude/token-2
-FLASH=opr/deepseek-v4.1-flash-1017
+# The DeepSeek API costs less than OpenRouter for the same model: it gives the
+# off-peak discount and the cache reads, and it has no credit fee.
+FLASH=deepseek/deepseek-flash
 
 profile default "$T1" "$HERMES_HOME/.claude" opus \
   memini_hermes,notes \
