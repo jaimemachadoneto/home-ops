@@ -21,7 +21,8 @@ spec:
         - ports:
             - port: "8384"
               protocol: TCP
-            # The panel of the notes MCP server, behind Authentik as well.
+            # The notes MCP server: the panel behind Authentik, and /transfer
+            # with the token of each link.
             - port: "8000"
               protocol: TCP
     # The kubelet probes come from the node.

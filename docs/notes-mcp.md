@@ -180,6 +180,15 @@ Facts found during the work:
   for `authentik Admins` only. On port 8000, the CiliumNetworkPolicy lets in
   only Envoy (behind Authentik), the kubelet probes and the LiteLLM gateway.
   The gateway can call only `/mcp` (an L7 rule).
+- `/transfer` has its own route, `syncthing-notes-transfer`, with no
+  Authentik. Each link of `request_upload` and `request_download` holds its
+  own bearer token, and the app refuses a request with no valid token. An
+  upload link is single use. An agent uses a link from a shell, with no
+  browser:
+  `curl -H "Authorization: Bearer <token>" -T <file> https://notes.${SECRET_DOMAIN}/transfer/upload`
+  or `curl -H "Authorization: Bearer <token>" -o <file> https://notes.${SECRET_DOMAIN}/transfer/download/file`.
+  The token is the part of the link after `#`. The route is on
+  `envoy-internal`, so only the LAN can reach it.
 - The `sync` Service publishes the pod when it is not ready, so a failure of
   the MCP container does not stop Syncthing.
 

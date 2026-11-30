@@ -242,3 +242,23 @@ spec:
           - backendRefs:
               - identifier: notes-mcp
                 port: 80
+      # The upload and download links of request_upload and request_download.
+      # Each link holds its own bearer token, and the app refuses a request
+      # with no valid token. Authentik is not on this route, so an agent can
+      # use a link with curl. For this hostname, the longer path prefix wins
+      # over the panel route.
+      notes-transfer:
+        hostnames:
+          - "notes.${SECRET_DOMAIN}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /transfer
+            backendRefs:
+              - identifier: notes-mcp
+                port: 80
