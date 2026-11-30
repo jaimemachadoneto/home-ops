@@ -188,7 +188,14 @@ Facts found during the work:
   `curl -H "Authorization: Bearer <token>" -T <file> https://notes.${SECRET_DOMAIN}/transfer/upload`
   or `curl -H "Authorization: Bearer <token>" -o <file> https://notes.${SECRET_DOMAIN}/transfer/download/file`.
   The token is the part of the link after `#`. The route is on
-  `envoy-internal`, so only the LAN can reach it.
+  `envoy-internal`, so only the LAN can reach it. The fork gives this curl
+  command first in the result of each link tool
+  ([jaimemachado/obsidian-mcp#3](https://github.com/jaimemachado/obsidian-mcp/pull/3)),
+  so an agent with a shell does the transfer itself.
+- To deploy a change of the fork, merge it to `main` of the fork. Wait for
+  the workflows `CI` and `image` (about 25 minutes). Then set the new digest
+  of the `main` tag in `tag: main@sha256:…` of
+  `selfhosted/syncthing/app/helmrelease.yaml` (for example #935).
 - The `sync` Service publishes the pod when it is not ready, so a failure of
   the MCP container does not stop Syncthing.
 
