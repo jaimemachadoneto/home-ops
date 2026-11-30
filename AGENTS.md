@@ -17,8 +17,8 @@ also apply here. This file gives the rules of this repository only.
 | `hosts/ai/`, `hosts/semaphore/` | The Docker hosts: Compose stacks, doco-cd, and their READMEs |
 | `.doco-cd.<target>.yml` | The stacks that doco-cd deploys from `main`, one document for each stack |
 | `ansible/` | Playbooks and roles for the hosts |
-| `.renovate/`, `renovate.json5` | The Renovate presets of this repository |
-| `.github/workflows/` | CI: flux-local, lint, CodeQL, pre-pull of images, labels, Pages |
+| `.renovate/`, `renovate.json5` | The Renovate presets of this repository. Renovate for this repository runs on GitHub Actions (`.github/workflows/renovate.yaml`); the renovate-operator in the cluster runs only the private repositories |
+| `.github/workflows/` | CI: flux-local, lint, CodeQL, pre-pull of images, labels, Pages, Renovate. All jobs run on GitHub-hosted runners: this repository is public, and the home runners do not serve it |
 | `.claude/skills/`, `.claude/agents/` | The skills and agents of this repository (see "Task guidance") |
 | `docs/` | The design notes: storage, network, AI host, backups, and more |
 

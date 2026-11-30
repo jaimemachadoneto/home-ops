@@ -62,7 +62,7 @@ Exit code 64 is a wrong call. Any other exit code is a script error. For a scrip
 1. Run `git fetch origin main`. Then run `bash $S/wait.sh $(git rev-parse origin/main) 0 120`. If the exit code is not 0, stop the loop. Give the output to the `renovate-escalation` agent.
 2. Run `classify.sh`. In its output, `class` is the risk class, and `ASK` is the "always ask" mark. The column `pair` gives the other PR for the same package. Add each PR that has no row to the plan note, with these values. Do not decrease a class.
 3. Take the next row with the status `todo`, in the sequence of `classify.sh`.
-4. If the row has a pair, do the minor or patch PR first. Renovate then rebases the major PR, which keeps its own class.
+4. If the row has a pair, do the minor or patch PR first. Renovate then rebases the major PR, which keeps its own class. Start that run with `gh workflow run renovate.yaml`: the scheduled run comes only about each 5 hours. If `gh` refuses, wait for the scheduled run.
 5. Run `precheck.sh`. If it gives 10, take the next row, and do this row again later.
 6. For a `low` or `medium` row, run `crd-diff.sh`. If `precheck.sh` gives 20 or 30, or `crd-diff.sh` gives 2 or 4, increase the class to `review`.
 7. If the row is `review` or `high`, do these steps, then go to step 3:
@@ -97,7 +97,7 @@ Give the `renovate-escalation` agent the row, the facts and the output of the sc
 | Decision | Status of the row |
 | --- | --- |
 | `merged`, `config-pr-merged` | `merged` |
-| `intermediate-pr-merged` | `todo`. Renovate rebases the PR to the next version. |
+| `intermediate-pr-merged` | `todo`. Renovate rebases the PR to the next version. Start the run with `gh workflow run renovate.yaml`. |
 | `reverted` | `closed` |
 | `deferred` | `deferred` |
 | `ask-user` | `waiting for user` |
