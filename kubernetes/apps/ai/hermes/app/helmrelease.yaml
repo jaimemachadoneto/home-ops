@@ -51,7 +51,7 @@ spec:
               - --external-supervisor
             image: &image
               repository: ghcr.io/jaimemachadoneto/hermes
-              tag: sha-19652b0101c9bc5a3548034fec4a7f6fef84ba47@sha256:d6038119d992a654a2661663adaef4847ef58b39d5c447adfeda82e801c88991
+              tag: sha-c3b3ae552b3eae804be86e701a4a2d49eb21b158@sha256:6e493856fbebe1b442265138f64f07a96c6063c84d3ecd4a995a19ea075f9de3
             env: &env
               # The login directory of `claude`, on the volume. HOME is
               # /opt/data, so this is also the default directory.
@@ -66,7 +66,7 @@ spec:
               HOME: /opt/data
               # The sandbox image, pinned by digest. The admission policy of
               # hermes-sandbox refuses an image with no digest.
-              HERMES_K8S_SANDBOX_IMAGE: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-19652b0101c9bc5a3548034fec4a7f6fef84ba47@sha256:ba14ce92599ecf73323796aea6a6a57ce446c5b4ecf8b58571046b5f68567c96
+              HERMES_K8S_SANDBOX_IMAGE: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-c3b3ae552b3eae804be86e701a4a2d49eb21b158@sha256:ba14ce92599ecf73323796aea6a6a57ce446c5b4ecf8b58571046b5f68567c96
               # The GPU nodes get no sandbox. The admission policy of
               # hermes-sandbox refuses a pod that does not exclude each of them.
               HERMES_K8S_SANDBOX_EXCLUDE_NODES: home-ops-03,home-ops-04
