@@ -64,7 +64,7 @@ spec:
           obsidian-mcp:
             image:
               repository: ghcr.io/jaimemachado/obsidian-mcp
-              tag: main@sha256:dc2961396fe59d4c5eece88098e6f6c59ba255eff48aecca6d5b1a3e08bbb46d
+              tag: main@sha256:48add4f667e5e3c9b3077ce11808bd22b82650a5fa8ddb614b11af9f117fde44
             # The migration runs here, not in an init container: a failed
             # migration must not stop Syncthing. Keep --workers 1 and
             # --no-proxy-headers: the rate limits live in one process, and
