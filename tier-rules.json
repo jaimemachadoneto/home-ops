@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {"tier": 3, "paths": ["kubernetes/flux/**"], "reason": "Flux changes what the cluster runs"},
+    {"tier": 3, "paths": ["kubernetes/talos/**", "kubernetes/bootstrap/**"], "reason": "Talos and the bootstrap change the nodes and the base of the cluster"},
+    {"tier": 3, "paths": ["**/*.yaml", "**/*.yml", "**/*.json", "**/*.j2"], "pattern": "[\"']?kind[\"']?\\s*:\\s*[\"']?(Cluster)?Role(Binding)?[\"']?\\b", "reason": "RBAC changes who can do what in the cluster"},
+    {"tier": 3, "paths": ["**/rbac*.yaml", "**/*-rbac.yaml", "**/*role*.yaml"], "pattern": "\\b(verbs|apiGroups|resources|resourceNames|subjects|roleRef|aggregationRule)\\b|^\\s*-\\s+[a-z*]+\\s*$", "reason": "an edit of the rules or the subjects of an RBAC object"},
+    {"tier": 3, "paths": ["kubernetes/**/*.yaml", "kubernetes/**/*.yml"], "pattern": "\\b(rbac|clusterRole|ClusterRole|serviceAccount|serviceAccountName|automountServiceAccountToken|hostNetwork|hostPID|hostIPC|hostPath|hostPort|privileged|allowPrivilegeEscalation|capabilities|runAsUser|runAsNonRoot|procMount|seccompProfile)\\s*:", "reason": "Helm values or a pod setting that change access in the cluster"},
+    {"tier": 3, "paths": [".github/**", "scripts/**", ".justfile", "**/mod.just", "**/*.sh", "**/*.py", ".envrc", ".claude/**", "flake.nix", "flake.lock", "devenv.*"], "reason": "CI runs on the home cluster runners, and the scripts, tasks, tools and agent settings that it or a person runs"},
+    {"tier": 3, "paths": ["**/*.yaml", "**/*.yml", "**/*.json", "**/*.j2"], "pattern": "rbac\\.authorization\\.k8s\\.io", "reason": "an RBAC object, found by its API group"},
+    {"tier": 3, "paths": ["tier-rules.json"], "reason": "a change to the rules can lower the tier of each later change"},
+    {"tier": 2, "paths": ["kubernetes/**", "ansible/**", "hosts/**", ".renovate/**", "renovate.json5", "flake.nix", ".doco-cd*"], "reason": "a change to a workload or a host"}
+  ],
+  "max_files": {"over": 30, "tier": 2}
+}
