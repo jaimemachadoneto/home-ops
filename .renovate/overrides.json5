@@ -42,6 +42,19 @@
       versioning: "regex:^gpu-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-ls(?<build>\\d+)$",
     },
     {
+      // These images are private packages of the private repository
+      // hermes-k8s, and Renovate has no login for them: each lookup fails.
+      // A hermes-k8s release opens its own "deploy hermes-k8s" PR here. A
+      // login would let a workflow of this public repository read them.
+      description: "Leave the private hermes images to the hermes-k8s release flow",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "ghcr.io/jaimemachadoneto/hermes",
+        "ghcr.io/jaimemachadoneto/hermes-sandbox",
+      ],
+      enabled: false,
+    },
+    {
       // Each llama.cpp build is a tag server-b<build number>.
       description: "Read the build number of the llama.cpp server tags",
       matchDatasources: ["docker"],
