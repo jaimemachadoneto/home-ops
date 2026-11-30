@@ -43,7 +43,7 @@ jobs:
           GITHUB_COM_TOKEN: ${{ steps.app-token.outputs.token }}
           LOG_LEVEL: info
           RENOVATE_ALLOWED_COMMANDS: '["pnpm run bundle"]'
-          RENOVATE_PLATFORM_COMMIT: "true"
+          RENOVATE_PLATFORM_COMMIT: enabled
           RENOVATE_REPOSITORIES: '["jaimemachadoneto/home-ops"]'
         with:
           # The same image as the operator job, so that both run one version.
