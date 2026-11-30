@@ -61,7 +61,6 @@
 | Service                                      | Namespace             | Persistent Storage                    | Storage Class      | Volsync Backup     |
 | -------------------------------------------- | --------------------- | ------------------------------------- | ------------------ | ------------------ |
 | **actions-runner-controller (jmn)**          | actions-runner-system | PVC (config)                          | `openebs-hostpath` | No                 |
-| **actions-runner-controller (jmn-home-ops)** | actions-runner-system | PVC (config)                          | `openebs-hostpath` | No                 |
 | **cloudnative-pg**                           | database              | PVC (data)                            | `openebs-hostpath` | No                 |
 | **pgadmin**                                  | database              | PVC (1Gi)                             | `ceph-block`       | Yes                |
 | **autobrr**                                  | downloads             | PVC                                   | `ceph-block`       | Yes                |

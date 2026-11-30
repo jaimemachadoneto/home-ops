@@ -4,4 +4,3 @@
 self-hosted-runner:
   labels:
     - arc-jmn
-    - arc-jmn-home-ops

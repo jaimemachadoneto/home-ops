@@ -5,5 +5,3 @@ kind: Kustomization
 resources:
   - ./ocirepository.yaml
   - ./jmn.yaml
-  - ./jmn-home-ops.yaml
-  - ./rbac.yaml
