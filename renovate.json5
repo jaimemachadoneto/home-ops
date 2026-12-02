@@ -19,13 +19,13 @@
   },
   packageRules: [
     {
-      // A tag can point to a new image at any time. The digest makes each
-      // change of the image a PR. Only the container images: the flux
-      // manager also reads the OCIRepository charts, and their digests are
-      // not decided yet (Work 2 ticket 9d).
-      description: "Pin the container images of the cluster and the Docker hosts by digest",
+      // A tag can point to a new image or chart at any time. The digest
+      // makes each change a PR. The flux manager adds `digest:` under the
+      // `ref.tag` of each OCIRepository chart (Work 2 ticket 9d), and Flux
+      // then pulls that digest.
+      description: "Pin the container images and the OCI charts by digest",
       matchDatasources: ["docker"],
-      matchManagers: ["kubernetes", "helm-values", "docker-compose"],
+      matchManagers: ["kubernetes", "helm-values", "docker-compose", "flux"],
       matchFileNames: ["kubernetes/**", "hosts/**"],
       pinDigests: true,
     },
