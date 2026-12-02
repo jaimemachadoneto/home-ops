@@ -1,6 +1,7 @@
 ---
 # Only envoy-external reaches Atuin: the shell clients sync through
 # atuin.<domain>. Hubble showed no other caller in 6 hours.
+# Atuin keeps its data in SQLite and calls nothing: egress is DNS only.
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -26,3 +27,17 @@ spec:
         - ports:
             - port: "8888"
               protocol: TCP
+  egress:
+    # DNS. The dns rule sends the lookups through the Cilium DNS proxy, so
+    # Hubble shows the names.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
