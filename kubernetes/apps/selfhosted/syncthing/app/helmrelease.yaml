@@ -227,6 +227,7 @@ spec:
       notes-mcp:
         annotations:
           gethomepage.dev/enabled: "true"
+          gethomepage.dev/app: syncthing
           gethomepage.dev/group: AI
           gethomepage.dev/name: Notes MCP
           gethomepage.dev/icon: obsidian.svg

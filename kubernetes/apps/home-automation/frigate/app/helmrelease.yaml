@@ -184,7 +184,7 @@ spec:
           gethomepage.dev/group: Home Automation
           gethomepage.dev/icon: si-frigate.svg
           gethomepage.dev/name: Frigate Go2RTC
-          gethomepage.dev/app: frigate_go2rtc
+          gethomepage.dev/app: frigate
         hostnames:
           - frigate-go2rtc.${SECRET_DOMAIN}
         parentRefs:

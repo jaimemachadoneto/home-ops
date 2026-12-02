@@ -45,6 +45,9 @@ metadata:
   namespace: external-ingresses
   annotations:
     gethomepage.dev/enabled: "true"
+    # No pod in the cluster: check the backend with an HTTP request.
+    gethomepage.dev/external: "true"
+    gethomepage.dev/siteMonitor: http://zigbeetomqtt-casa-proxy-service.external-ingresses.svc.cluster.local:80
     gethomepage.dev/description: Zigbee casa
     gethomepage.dev/group: Home Automation
     gethomepage.dev/icon: si-zigbee2mqtt.svg

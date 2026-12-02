@@ -52,6 +52,9 @@ metadata:
   annotations:
     gethomepage.dev/description: "Proxmox Virtual Environment"
     gethomepage.dev/enabled: "true"
+    # No pod in the cluster: check the backend with an HTTP request.
+    gethomepage.dev/external: "true"
+    gethomepage.dev/siteMonitor: https://proxmox.${SECRET_DOMAIN}
     gethomepage.dev/group: "Infrastructure"
     gethomepage.dev/icon: "si-proxmox.svg"
     gethomepage.dev/name: "Proxmox"

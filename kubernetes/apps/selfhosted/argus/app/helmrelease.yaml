@@ -83,7 +83,7 @@ spec:
           gethomepage.dev/group: Monitoring
           gethomepage.dev/icon: si-argos.svg
           gethomepage.dev/name: Argos
-          gethomepage.dev/app: argos
+          gethomepage.dev/app: argus
         hostnames:
           - argus.${SECRET_DOMAIN}
         parentRefs:

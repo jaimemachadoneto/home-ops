@@ -43,6 +43,9 @@ metadata:
   namespace: external-ingresses
   annotations:
     gethomepage.dev/enabled: "true"
+    # No pod in the cluster: check the backend with an HTTP request.
+    gethomepage.dev/external: "true"
+    gethomepage.dev/siteMonitor: http://vpn-torrent-proxy-service.external-ingresses.svc.cluster.local:8080
     gethomepage.dev/name: "VPN Torrent"
     gethomepage.dev/description: "VPN Torrent"
     gethomepage.dev/group: Network

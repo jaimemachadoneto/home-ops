@@ -44,6 +44,9 @@ metadata:
   name: homeasstant-httproute
   annotations:
     gethomepage.dev/enabled: "true"
+    # No pod in the cluster: check the backend with an HTTP request.
+    gethomepage.dev/external: "true"
+    gethomepage.dev/siteMonitor: http://homeassistant-proxy-service.external-ingresses.svc.cluster.local:8123
     gethomepage.dev/description: Homeassistant
     gethomepage.dev/group: Home Automation
     gethomepage.dev/icon: si-homeassistant.svg

@@ -20,6 +20,9 @@ metadata:
   namespace: external-ingresses
   annotations:
     gethomepage.dev/enabled: "true"
+    # No pod in the cluster: check the backend with an HTTP request.
+    gethomepage.dev/external: "true"
+    gethomepage.dev/siteMonitor: https://kasm.${SECRET_DOMAIN}
     gethomepage.dev/description: kasm
     gethomepage.dev/group: Tools
     gethomepage.dev/name: kasm

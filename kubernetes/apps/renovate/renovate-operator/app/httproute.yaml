@@ -6,6 +6,8 @@ metadata:
   name: renovate-operator
   annotations:
     gethomepage.dev/enabled: "true"
+    # The pods have only the label app=renovate-operator.
+    gethomepage.dev/pod-selector: app=renovate-operator
     gethomepage.dev/description: "Renovate Dashboard"
     gethomepage.dev/group: Infrastructure
     gethomepage.dev/icon: "si-renovate.svg"

@@ -45,6 +45,9 @@ metadata:
   namespace: external-ingresses
   annotations:
     gethomepage.dev/enabled: "true"
+    # No pod in the cluster: check the backend with an HTTP request.
+    gethomepage.dev/external: "true"
+    gethomepage.dev/siteMonitor: http://dockge-proxy-service.external-ingresses.svc.cluster.local:5001
     gethomepage.dev/description: Docker
     gethomepage.dev/group: Infrastructure
     gethomepage.dev/icon: si-docker.svg
