@@ -166,7 +166,10 @@ def assess_health(kustomizations, helmreleases, pods, sha, merged_at):
                     waiting.append(f"{ref} not yet on {shas[0][:7]}")
                 continue
             line = f"{ref}: {cond.get('reason')} {cond.get('message', '')[:200]}".rstrip()
-            (waiting if cond["status"] == "Unknown" or cond.get("reason") in TRANSIENT_REASONS else failed).append(line)
+            # Flux reports ArtifactFailed for a few seconds while it fetches a new commit.
+            fetching = cond.get("reason") == "ArtifactFailed" and "Source is not ready" in cond.get("message", "")
+            transient = cond["status"] == "Unknown" or cond.get("reason") in TRANSIENT_REASONS or fetching
+            (waiting if transient else failed).append(line)
     for pod in pods:
         meta = pod["metadata"]
         if _epoch(meta["creationTimestamp"]) < merged_at or pod.get("status", {}).get("phase") == "Succeeded":
