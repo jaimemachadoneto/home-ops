@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/release-argus/argus
-              tag: 0.40.1@sha256:818ec67afdf1d4e58daa7c7904d81ed52478bbd590b6d6accdbc210cd19624c5
+              tag: 0.40.2@sha256:193bd5c4f80ef8ddddc31b126137b5243c791882029c58504717c9a2e0e2b423
             envFrom:
               - secretRef:
                   name: argus-secret
