@@ -39,12 +39,15 @@ spec:
             envFrom:
               - secretRef:
                   name: homepage-secrets
+            # It uses about 180Mi at rest, but after a restart the first page
+            # load runs every status and stats check at once. On 2026-12-02 that
+            # went over 300Mi and the pod OOM-looped.
             resources:
               requests:
-                memory: 10Mi
+                memory: 200Mi
                 cpu: 10m
               limits:
-                memory: 300Mi
+                memory: 600Mi
         pod:
           automountServiceAccountToken: true
 
