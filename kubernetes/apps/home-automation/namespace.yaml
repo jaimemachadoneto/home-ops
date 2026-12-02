@@ -6,7 +6,8 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
-    # Report the pods that break the baseline profile. A later change enforces it.
+    # Report the pods that break the baseline profile. Do not enforce it:
+    # Frigate needs hostPort 8555 for WebRTC.
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/warn: baseline
     resource.kubernetes.io/admin-access: "true"
