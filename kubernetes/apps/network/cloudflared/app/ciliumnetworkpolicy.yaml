@@ -1,0 +1,48 @@
+---
+# cloudflared carries all the public traffic, so it can reach only the
+# Cloudflare edge and envoy-external. The tunnel uses QUIC on UDP 7844
+# (TUNNEL_TRANSPORT_PROTOCOL in helmrelease.yaml) and falls back to HTTP/2 on
+# TCP 7844. Cloudflare gives these two ranges for tunnels (region1 and
+# region2.v2.argotunnel.com); Hubble showed only them on 2026-12-02.
+# No ingress section: Prometheus and the kubelet probes are not limited.
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cloudflared
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflared
+  egress:
+    - toCIDR:
+        - 198.41.192.0/24
+        - 198.41.200.0/24
+      toPorts:
+        - ports:
+            - port: "7844"
+              protocol: UDP
+            - port: "7844"
+              protocol: TCP
+    # The origin: the HTTPS listener of the envoy-external pods.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.networking.k8s.io/gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+    # DNS. The dns rule sends the lookups through the Cilium DNS proxy, so
+    # Hubble shows the names.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
