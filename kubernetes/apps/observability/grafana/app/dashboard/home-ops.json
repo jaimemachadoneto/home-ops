@@ -553,7 +553,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "max(time() - max by (namespace, cluster) (label_replace(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod!~\"postgres16-restore-test-.*\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "expr": "max(time() - max by (namespace, cluster) (label_replace(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
           "refId": "A",
           "legendFormat": "__auto",
           "range": false,
@@ -619,7 +619,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "max(label_replace(cnpg_collector_pg_wal_archive_status{pod!~\"postgres16-restore-test-.*\", value=\"ready\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "expr": "max(label_replace(cnpg_collector_pg_wal_archive_status{value=\"ready\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "refId": "A",
           "legendFormat": "__auto",
           "range": false,
@@ -681,7 +681,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "time() - max(min by (namespace, cluster) (label_replace(barman_cloud_cloudnative_pg_io_first_recoverability_point{pod!~\"postgres16-restore-test-.*\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "expr": "time() - max(min by (namespace, cluster) (label_replace(barman_cloud_cloudnative_pg_io_first_recoverability_point, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
           "refId": "A",
           "legendFormat": "__auto",
           "range": false,
@@ -750,7 +750,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "max(sum by (namespace, pod) (cnpg_backends_total{pod!~\"postgres16-restore-test-.*\"}) / on (namespace, pod) max by (namespace, pod) (cnpg_pg_settings_setting{pod!~\"postgres16-restore-test-.*\", name=\"max_connections\"}))",
+          "expr": "max(sum by (namespace, pod) (cnpg_backends_total) / on (namespace, pod) max by (namespace, pod) (cnpg_pg_settings_setting{name=\"max_connections\"}))",
           "refId": "A",
           "legendFormat": "__auto",
           "range": false,
@@ -886,7 +886,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "count(min by (namespace, cluster) (label_replace(cnpg_pg_replication_in_recovery{pod!~\"postgres16-restore-test-.*\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) == 1) or vector(0)",
+          "expr": "count(min by (namespace, cluster) (label_replace(cnpg_pg_replication_in_recovery, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) == 1) or vector(0)",
           "refId": "A",
           "legendFormat": "__auto",
           "range": false,
@@ -962,7 +962,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "sum by (cluster, usename) (label_replace(cnpg_backends_total{pod!~\"postgres16-restore-test-.*\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "expr": "sum by (cluster, usename) (label_replace(cnpg_backends_total, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "refId": "A",
           "legendFormat": "{{cluster}} {{usename}}",
           "range": true,
@@ -1038,7 +1038,7 @@
             "type": "prometheus",
             "uid": "PBFA97CFB590B2093"
           },
-          "expr": "time() - max by (namespace, cluster) (label_replace(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod!~\"postgres16-restore-test-.*\"}, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "expr": "time() - max by (namespace, cluster) (label_replace(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp, \"cluster\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "refId": "A",
           "legendFormat": "{{cluster}}",
           "range": true,

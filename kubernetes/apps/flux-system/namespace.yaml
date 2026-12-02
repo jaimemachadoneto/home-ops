@@ -5,8 +5,5 @@ metadata:
   name: flux-system
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
-  labels:
-    # Refuse a pod that breaks the baseline profile.
-    pod-security.kubernetes.io/enforce: baseline
-    pod-security.kubernetes.io/audit: baseline
-    pod-security.kubernetes.io/warn: baseline
+  # No pod-security labels: flux-operator owns the labels of this namespace
+  # and sets warn: restricted (checked 2026-12-02).
