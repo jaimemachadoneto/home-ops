@@ -1,5 +1,5 @@
 ---
-# The backups go to the same MinIO bucket as postgres16. The serverName
+# The backups of all the clusters go to one MinIO bucket. The serverName
 # parameter of the Cluster gives each cluster its own path in the bucket.
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/barmancloud.cnpg.io/objectstore_v1.json
 apiVersion: barmancloud.cnpg.io/v1

@@ -46,11 +46,12 @@ T=<scratchpad>/gh-token
 | `bash $S/wait.sh <sha> <merged_at> [timeout]` | 0 healthy, 1 failure in the cluster, 2 timeout, 3 the script cannot read the cluster |
 | `bash $S/precheck.sh <pr>` | 0 ready, 10 not ready yet, run again later, 20 not mergeable, 30 checks fail |
 | `bash $S/crd-diff.sh <pr>` | 0 no CRD change, 3 Flux applies the new CRDs, 4 Flux does not apply them, 2 the script cannot read them |
-| `bash $S/backup.sh <namespace> <app> [--postgres]` | 0 backups complete, 1 failure, 3 no data to copy, 4 the hourly VolSync schedule can stay off |
+| `bash $S/backup.sh <namespace> <app> [--postgres [<cluster>]]` | 0 backups complete, 1 failure, 3 no data to copy, 4 the hourly VolSync schedule can stay off |
 | `bash $S/merge.sh <pr> [--own] [--user-approved]` | 0 merged, with `sha=<sha> merged_at=<epoch>`; 1 no merge; 2 Flux did not fetch; 3 merged, commit unknown; 5 a guard refused |
 
 Exit code 64 is a wrong call. Any other exit code is a script error. For a script error, examine the output, and do not merge.
 
+- With `--postgres`, `backup.sh` backs up the cluster `<app>-postgres`. For an app with another cluster name, give the name: `backup.sh selfhosted syncthing --postgres obsidian-mcp-postgres`.
 - Run `backup.sh` in the background. A backup can take 30 minutes, and the Bash tool stops a command after 10 minutes.
 - `precheck.sh` ignores no failure. Each check that fails gives 30. For a failed flux-local diff job, its output names the steps that failed.
 - `merge.sh` refuses a PR from an author that is not Renovate, and a PR with the "always ask" mark. It runs `precheck.sh` again, and it merges only the commit that `precheck.sh` examined.

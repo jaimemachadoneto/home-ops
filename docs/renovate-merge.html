@@ -242,7 +242,7 @@ td:first-child{white-space:nowrap}
       <tr><td><code>wait.sh &lt;sha&gt; &lt;merged_at&gt; [timeout]</code></td><td><code>0</code> healthy · <code>1</code> failure in the cluster · <code>2</code> timeout · <code>3</code> the script cannot read the cluster</td></tr>
       <tr><td><code>precheck.sh &lt;pr&gt;</code></td><td><code>0</code> ready · <code>10</code> not ready yet, run again later · <code>20</code> not mergeable · <code>30</code> checks fail</td></tr>
       <tr><td><code>crd-diff.sh &lt;pr&gt;</code></td><td><code>0</code> no CRD change · <code>3</code> Flux applies the new CRDs · <code>4</code> Flux does not apply them · <code>2</code> the script cannot read them</td></tr>
-      <tr><td><code>backup.sh &lt;namespace&gt; &lt;app&gt; [--postgres]</code></td><td><code>0</code> backups complete · <code>1</code> failure · <code>3</code> no data to copy · <code>4</code> the hourly VolSync schedule can stay off</td></tr>
+      <tr><td><code>backup.sh &lt;namespace&gt; &lt;app&gt; [--postgres [&lt;cluster&gt;]]</code></td><td><code>0</code> backups complete · <code>1</code> failure · <code>3</code> no data to copy · <code>4</code> the hourly VolSync schedule can stay off</td></tr>
       <tr><td><code>merge.sh &lt;pr&gt; [--own] [--user-approved]</code></td><td><code>0</code> merged, with <code>sha=… merged_at=…</code> · <code>1</code> no merge · <code>2</code> Flux did not fetch · <code>3</code> merged, commit unknown · <code>5</code> a guard refused</td></tr>
     </tbody>
   </table>

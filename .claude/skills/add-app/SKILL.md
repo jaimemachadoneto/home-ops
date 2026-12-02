@@ -94,8 +94,7 @@ Follow the key order of `.github/instructions/helmrelease.instructions.md`.
 ## 4. A Postgres database (only if the app needs one)
 
 Each app has its own CloudNativePG cluster `<app>-postgres` in its namespace,
-from `kubernetes/components/cnpg`. Copy `email-triage/ks.yaml`. Do not add a
-database to `postgres16`: it is removed.
+from `kubernetes/components/cnpg`. Copy `email-triage/ks.yaml`.
 
 1. In `ks.yaml`, add the components `../../../../components/cnpg/pg18` and
    then `../../../../components/cnpg/initdb`, and a `dependsOn` on
@@ -186,7 +185,6 @@ flux-local on the PR. Read its diff.
 | `readOnlyRootFilesystem` with no `/tmp` | The app fails when it writes a temporary file. |
 | `existingClaim` that is not `VOLSYNC_CLAIM` | The pod waits for a PVC that does not exist. |
 | A rename of an app later | Flux deletes the old resources, and the PVC with them. Ask the user first. |
-| A new database in `postgres16` | Each app has its own cluster from `components/cnpg`. |
 | `cnpg/pg18` with no `cnpg/initdb` for a new app | The cluster tries to restore a backup that does not exist, and does not start. |
 | `cnpg/initdb` kept after the first backup | Remove it. Otherwise a cluster made again starts empty instead of from the backup. |
 | A patch in `spec.patches` of `ks.yaml` | `cluster-apps` replaces the list. Use a component next to the app. |

@@ -1,8 +1,7 @@
 ---
-# The alerts of one cluster. The rules of postgres16 in
-# apps/database/cloudnative-pg/cluster select only postgres16. The rules
-# without a selector there (transactions, replication lag, deadlocks) apply
-# to each cluster already.
+# The alerts of one cluster. The rules without a selector (transactions,
+# replication lag, deadlocks) are in apps/database/cloudnative-pg/app and
+# apply to each cluster.
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/monitoring.coreos.com/prometheusrule_v1.json
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule

@@ -83,7 +83,7 @@ spec:
         secretKeyRef:
           name: litellm
           key: LITELLM_SALT_KEY
-    # Keys, users, teams, SSO sessions and spend logs (CNPG postgres16).
+    # Keys, users, teams, SSO sessions and spend logs (CNPG litellm-postgres).
     - name: DATABASE_URL
       valueFrom:
         secretKeyRef:

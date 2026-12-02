@@ -5,7 +5,7 @@
 | Data | Backed up by | Lands on | Retention |
 | --- | --- | --- | --- |
 | App PVCs (26 apps, see `docs/storage.md`) | VolSync + Kopia, hourly | NAS `/mnt/Data1/kubernetes` (NFS) | 24h / 7d / 2w |
-| Postgres `postgres16` | Barman Cloud plugin (ObjectStore `postgres16-nas`): WAL continuously, base backup daily | NAS MinIO, `s3://cloudnative/postgres16-v0` | 31d |
+| Postgres, one cluster `<app>-postgres` for each app | Barman Cloud plugin (ObjectStore `<app>-postgres`): WAL continuously, base backup daily | NAS MinIO, `s3://cloudnative/<app>-postgres-pg18` | 31d |
 | Semaphore LXC | `hosts/semaphore/scripts/backup.sh` + Proxmox vzdump | NAS | 14d local |
 | Documents, scans | rclone jobs + Paperless | NAS `/mnt/Data1/Documents` | none |
 | Keys (Kopia password, S3 keys, Talos secrets, age key) | 1Password | off-site | — |
@@ -184,68 +184,21 @@ Browse snapshots and restore single files from the Kopia UI
 
 ### Postgres
 
-`postgres16` is bootstrapped with `recovery` from its own archive
-(`cluster16.yaml`), so a new or re-created cluster restores the latest backup
-plus WAL instead of starting empty, and fails to start if it cannot read the
-archive. The restore drill (`restore-test/`, see `docs/cnpg-backup-review.md`)
-exercises the same path without touching production.
+Each app cluster comes from `kubernetes/components/cnpg/pg18`. It is
+bootstrapped with `recovery` from its own archive, so a new or re-created
+cluster restores the latest backup plus WAL instead of starting empty, and it
+fails to start if it cannot read the archive. A new app uses the `cnpg/initdb`
+component until its first backup.
 
-Two names matter, both in `cluster16.yaml`:
+The archive path is `serverName: <app>-postgres-pg18`, in both the plugin
+(write) and `externalClusters` (read). CNPG refuses to archive into a path
+that already holds another cluster's backups ("Expected empty archive"). To
+rebuild a cluster on purpose, give the write path a new name first, then copy
+the new name to the read path after the first base backup.
 
-| Field | Meaning | Today |
-| --- | --- | --- |
-| `plugins[barman-cloud].parameters.serverName` | archive the running cluster writes to | `postgres16-v0` |
-| `bootstrap.recovery.source` (and the `externalClusters` entry) | archive a new cluster restores from | `postgres16-v0` |
-
-They are equal while the cluster runs. CNPG refuses to archive into a path
-that already holds another cluster's backups ("Expected empty archive"), so a
-re-created cluster needs the write name bumped.
-
-**Rebuilding on purpose** (corrupt data, lost PVCs on both nodes, a
-re-bootstrap):
-
-1. Commit: `serverName: postgres16-v1`; leave `recovery.source` at
-   `postgres16-v0`. Merge and let Flux apply it.
-2. Delete the cluster; CNPG removes its PVCs, Flux re-creates it and it
-   restores from `v0`:
-
-   ```bash
-   kubectl -n database delete cluster postgres16
-   kubectl -n database get cluster postgres16 -w     # until "Cluster in healthy state"
-   ```
-
-3. Take a base backup in the new archive straight away (the daily
-   ScheduledBackup only runs at midnight):
-
-   ```bash
-   kubectl -n database create -f - <<'YAML'
-   apiVersion: postgresql.cnpg.io/v1
-   kind: Backup
-   metadata:
-     generateName: postgres16-rebuild-
-   spec:
-     cluster:
-       name: postgres16
-     method: plugin
-     pluginConfiguration:
-       name: barman-cloud.cloudnative-pg.io
-   YAML
-   ```
-
-4. Commit: `recovery.source` (and the `restore-test` source, and the
-   archive path in the table at the top) to `postgres16-v1`, so the next
-   rebuild restores from the new archive. **Do not skip this**: a rebuild from
-   `v0` later would lose everything written since step 2.
-5. After 31 days, once `v1` holds a full retention window, delete
-   `s3://cloudnative/postgres16-v0/` from MinIO (retention only prunes the
-   archive the cluster writes to).
-
-**Re-created by accident** (namespace deleted, Cluster pruned): it restores
-from `v0` by itself, then WAL archiving fails and the Postgres backup alerts
-fire (also `binary_sensor.home_ops_backup_problem` in Home Assistant). The
-data is safe, but WAL piles up in `pg_wal` until archiving works again, so do
-steps 1, 3 and 4 above the same day. Changing `serverName` on the running
-cluster only re-points the archiver; it does not re-create anything.
+The archive of the old shared cluster `postgres16` (removed 2026-12) stays in
+`s3://cloudnative/postgres16-v0/`. Nothing prunes it now. Delete it when no
+one needs the old copy.
 
 ### From R2 (NAS lost)
 
@@ -260,5 +213,4 @@ cluster only re-points the archiver; it does not re-create anything.
 | What | How often |
 | --- | --- |
 | Restore one app's PVC into a scratch namespace | quarterly |
-| CNPG restore drill (`restore-test/`) | quarterly |
 | Pull one folder back from R2 and open a few files | twice a year |

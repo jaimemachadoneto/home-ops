@@ -154,7 +154,7 @@ After resetting/replacing a Talos node, `openebs-hostpath` PVs that were pinned 
 
 **Affected resources (per node reset):**
 - Ceph mon PVC (`rook-ceph/rook-ceph-mon-<id>`)
-- Postgres replica PVC (`database/postgres16-<N>`)
+- Postgres instance PVCs (`<namespace>/<app>-postgres-<N>`, openebs-hostpath)
 - All `volsync-src-*-cache` PVCs pinned to that node
 
 **Cleanup procedure for each stale PVC:**
@@ -203,6 +203,6 @@ kubectl get replicationsource -A -o json | \
 
 **Other post-reset tips:**
 - **Rook mon stuck ~10 min** — skip the 600s failover wait: `kubectl -n rook-ceph delete deployment rook-ceph-mon-<id>`
-- **CNPG postgres switchover** (no kubectl-cnpg plugin needed): `kubectl -n database patch cluster postgres16 --type merge --subresource=status -p '{"status":{"targetPrimary":"<pod-name>"}}'`
+- **CNPG postgres switchover** (no kubectl-cnpg plugin needed): `kubectl -n <namespace> patch cluster <app>-postgres --type merge --subresource=status -p '{"status":{"targetPrimary":"<pod-name>"}}'`
 - **Stale RBD watchers** after force-deleting pods (kernel mount not cleaned up): `kubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph osd blacklist add <ip>:0/<nonce>` then `ceph osd blacklist rm <ip>:0/<nonce>` once pods are running on the new node
 - **Stale VolumeAttachments**: `kubectl get volumeattachment` — delete any still pointing to the reset node after pods are force-deleted

@@ -127,7 +127,7 @@ outside its tools.
   pgvector today, and its image (`ghcr.io/cloudnative-pg/postgresql:16.4-29`)
   may ship a pgvector older than 0.8: check, and update the image or use a
   small dedicated CNPG cluster. Include the database in the CNPG backups
-  (see `cnpg-backup-review.md`); the index can be rebuilt, but keys and the
+  (see `offsite-backup.md`); the index can be rebuilt, but keys and the
   change log cannot.
 - Freshness: it re-indexes on a timer (`INDEX_INTERVAL_SECONDS`, default
   300). Set it to about 60 so phone edits are searchable within a minute.
@@ -162,8 +162,8 @@ What is in git (2026-10-30):
 
 | Piece | File |
 | --- | --- |
-| `postgres16` on `16.15-standard-bullseye` (pgvector 0.8.6, the same glibc as before) | `database/cloudnative-pg/cluster/cluster16.yaml` |
-| Role `obsidian_mcp`, database `obsidian_mcp` with the extension `vector` | `cluster16.yaml`, `database/cloudnative-pg/cluster/obsidian-mcp.yaml` |
+| `obsidian-mcp-postgres` on PG18 `standard-trixie` (pgvector), since 2026-11-17 | `selfhosted/syncthing/ks.yaml` (components `cnpg/pg18`) |
+| Role `obsidian_mcp`, database `obsidian_mcp` with the extension `vector` | the same cluster |
 | Container `obsidian-mcp`, Service `syncthing-notes-mcp` (port 80), panel route `notes.${SECRET_DOMAIN}` | `selfhosted/syncthing/app/helmrelease.yaml` |
 | Only Envoy, LiteLLM (only `/mcp`) and the kubelet can reach port 8000 | `selfhosted/syncthing/app/ciliumnetworkpolicy.yaml` |
 | Gateway entry `notes` | `ai/notes-mcp/` |

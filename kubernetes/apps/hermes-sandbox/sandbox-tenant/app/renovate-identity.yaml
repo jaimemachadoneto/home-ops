@@ -2,7 +2,7 @@
 # The cluster account of the Renovate merge loop that the Hermes agent dev runs
 # in its sandbox (.claude/skills/renovate-merge/hermes.md). The scripts read
 # the Flux objects and the pods, reconcile the GitRepository flux-system, start
-# a VolSync backup and create a CNPG Backup of postgres16. The admission policy
+# a VolSync backup and create a CNPG Backup of an app cluster. The admission policy
 # hermes-dev-renovate (validatingadmissionpolicy-renovate.yaml) allows only
 # these changes. The token goes to the sandbox of dev through the Secret
 # hermes-sandbox-dev (externalsecret.yaml).
@@ -47,7 +47,7 @@ rules:
   - apiGroups: [volsync.backube]
     resources: [replicationsources]
     verbs: [get, list, watch, patch]
-  # A Backup of postgres16 in database (see the policy).
+  # A Backup of a CNPG cluster <name>-postgres (see the policy).
   - apiGroups: [postgresql.cnpg.io]
     resources: [backups]
     verbs: [get, list, watch, create]
