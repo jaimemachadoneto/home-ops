@@ -29,6 +29,9 @@ metadata:
   namespace: external-ingresses
   annotations:
     gethomepage.dev/enabled: "true"
+    # No pod in the cluster: check the backend with an HTTP request.
+    gethomepage.dev/external: "true"
+    gethomepage.dev/siteMonitor: https://semaphore.${SECRET_DOMAIN}
     gethomepage.dev/description: Ansible Semaphore
     gethomepage.dev/group: Infrastructure
     gethomepage.dev/icon: si-ansible.svg
