@@ -90,11 +90,9 @@ def prom_scalar(expr):
 def prom_worst_cluster(aggregation, metric, matchers=""):
     """Highest value over the CNPG clusters, and "namespace/cluster" of it.
 
-    The metrics have no cluster label, so the pod name gives it. The restore
-    test is a temporary copy of postgres16 and does not count.
+    The metrics have no cluster label, so the pod name gives it.
     """
-    selector = ", ".join(m for m in ('pod!~"postgres16-restore-test-.*"', matchers) if m)
-    series = f'label_replace({metric}{{{selector}}}, "cluster", "$1", "pod", "(.+)-[0-9]+")'
+    series = f'label_replace({metric}{{{matchers}}}, "cluster", "$1", "pod", "(.+)-[0-9]+")'
     result = prom_query(f"topk(1, {aggregation.format(series)})")
     if not result:
         return None, None
