@@ -252,7 +252,7 @@ delete of mail, a payment, an automation, a merge).
 allowance `kube-api` and the cluster account `hermes-dev-renovate` in
 `/run/secrets/github/kubeconfig`. The admission policy `hermes-dev-renovate`
 allows only the changes of the scripts: the reconcile of `flux-system`, a
-manual VolSync backup, and a Backup of `postgres16`. Test it with
+manual VolSync backup, and a Backup of an app CNPG cluster `<name>-postgres`. Test it with
 `just test-hermes-renovate-vap`. The CronJob `hermes-dev-renovate-rotate`
 gives the account a new token each Sunday at 22:00, one hour before the run:
 it deletes the token Secret (the old token stops at once), creates it again,

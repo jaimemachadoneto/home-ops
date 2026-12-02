@@ -255,7 +255,7 @@ Decided (2026-10-31):
 
 ### Index
 
-- **Storage.** The database `paperless_mcp` on `postgres16` (CloudNativePG)
+- **Storage.** The database `paperless_mcp` on `paperless-mcp-postgres` (CloudNativePG)
   has the extensions `vector` and `unaccent`. Each document has one metadata
   chunk (title, correspondent, document type, tags, date) and its content
   chunks of about 1000 characters. The metadata chunk makes "proposal" or
@@ -319,10 +319,10 @@ download link works once, so the limit is still right.
 
 The network policy has three more rules for the search:
 
-- egress to Postgres (`postgres16`, port 5432);
+- egress to Postgres (`paperless-mcp-postgres`, port 5432);
 - egress to the embedding server (`10.30.50.13/32`, port 11435);
 - ingress from Prometheus, for `GET /metrics`, on the same port;
-- ingress from `postgres16`, for the replies. When the primary runs on the
+- ingress from `paperless-mcp-postgres`, for the replies. When the primary runs on the
   same node, Cilium drops its replies, and the connection times out.
 
 Do these steps in this sequence:

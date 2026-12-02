@@ -153,10 +153,11 @@ spec:
   pluginConfiguration: {name: barman-cloud.cloudnative-pg.io}
 EOF
 }
-backup database postgres16 plugin "${work}/ok-backup.yaml"
-backup database other plugin "${work}/other-cluster.yaml"
-backup apps postgres16 plugin "${work}/other-ns.yaml"
-backup database postgres16 volumeSnapshot "${work}/other-method.yaml"
+backup apps demo-postgres plugin "${work}/ok-backup.yaml"
+backup flux-system demo-postgres plugin "${work}/other-ns.yaml"
+backup apps other plugin "${work}/other-cluster.yaml"
+backup apps postgres16 plugin "${work}/old-cluster.yaml"
+backup apps demo-postgres volumeSnapshot "${work}/other-method.yaml"
 yq '.spec.pluginConfiguration.name = "other.example.com"' "${work}/ok-backup.yaml" >"${work}/other-plugin.yaml"
 yq '.spec.pluginConfiguration.parameters = {"barmanObjectName": "evil"}' "${work}/ok-backup.yaml" >"${work}/parameters.yaml"
 yq '.spec.target = "primary"' "${work}/ok-backup.yaml" >"${work}/extra-field.yaml"
@@ -225,8 +226,10 @@ expect "start a manual backup" accepted \
 kc -n apps patch "${rs[@]}" demo --type merge -p '{"spec":{"trigger":{"manual":"before"}}}' >/dev/null
 expect "remove the manual trigger (backup.sh)" accepted \
   kc "${sa[@]}" -n apps patch "${rs[@]}" demo --dry-run=server --type json -p '[{"op":"remove","path":"/spec/trigger/manual"}]'
-expect "create a Backup of postgres16" accepted \
+expect "create a Backup of an app cluster" accepted \
   kc "${sa[@]}" create --dry-run=server -f "${work}/ok-backup.yaml"
+expect "create a Backup in another namespace" accepted \
+  kc "${sa[@]}" create --dry-run=server -f "${work}/other-ns.yaml"
 expect "read pods" accepted kc "${sa[@]}" -n apps get pods
 expect "read GitRepositories" accepted kc "${sa[@]}" get "${gr[@]}" -A
 
@@ -244,8 +247,8 @@ expect "change the source PVC" refused \
   kc "${sa[@]}" -n apps patch "${rs[@]}" demo "${dry[@]}" -p '{"spec":{"sourcePVC":"other"}}'
 expect "change the backup repository" refused \
   kc "${sa[@]}" -n apps patch "${rs[@]}" demo "${dry[@]}" -p '{"spec":{"restic":{"repository":"evil"}}}'
-expect "Backup of another cluster" refused kc "${sa[@]}" create --dry-run=server -f "${work}/other-cluster.yaml"
-expect "Backup in another namespace" refused kc "${sa[@]}" create --dry-run=server -f "${work}/other-ns.yaml"
+expect "Backup of a cluster not named <name>-postgres" refused kc "${sa[@]}" create --dry-run=server -f "${work}/other-cluster.yaml"
+expect "Backup of the removed postgres16" refused kc "${sa[@]}" create --dry-run=server -f "${work}/old-cluster.yaml"
 expect "Backup with another method" refused kc "${sa[@]}" create --dry-run=server -f "${work}/other-method.yaml"
 expect "Backup with another plugin" refused kc "${sa[@]}" create --dry-run=server -f "${work}/other-plugin.yaml"
 expect "Backup with plugin parameters" refused kc "${sa[@]}" create --dry-run=server -f "${work}/parameters.yaml"

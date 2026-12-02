@@ -47,8 +47,7 @@ Use `just` for the operational commands (`just --list`).
   `<app>-postgres` in its namespace, from the components in
   `kubernetes/components/cnpg` (`pg18`, plus `initdb` for a new app until its
   first backup). The app depends on `cloudnative-pg-barman-cloud` (namespace
-  `database`). Do not add a database to the old shared cluster `postgres16`.
-  The `add-app` skill gives the steps.
+  `database`). The `add-app` skill gives the steps.
 - An app that mounts an NFS share of the NAS uses the `zeroscaler`
   component. Its HPA scales the Deployment to 0 when the NFS probe fails.
   The `add-app` skill gives the steps.
@@ -101,7 +100,7 @@ Use `just` for the operational commands (`just --list`).
   each consumer and tell the user:
   - a change to a PVC, a storage class, or the `volsync` component;
   - a change to `bootstrap`, `externalClusters` or the object store of the
-    `postgres16` cluster, or a change to `managed.roles`;
+    CNPG cluster of an app, or a change to `managed.roles`;
   - a rename of an app, a Kustomization, a HelmRelease or a PVC;
   - a change to `prune`, `suspend`, or to the namespace annotation;
   - the rename or removal of a stack folder or a `.doco-cd.*.yml` document.

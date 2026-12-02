@@ -5,8 +5,7 @@ kind: Component
 # The roles of litellm-postgres. This is a component and not a patch in
 # ks.yaml, because cluster-apps replaces spec.patches of each app with the
 # HelmRelease defaults. List it after cnpg/pg18, which adds the Cluster.
-# Grafana reads the cost view as litellm_grafana. The connection limits are
-# the same as on postgres16. The GRANT on the view is in docs/ai.md.
+# Grafana reads the cost view as litellm_grafana. The GRANT on the view is in docs/ai.md.
 patches:
   - target:
       group: postgresql.cnpg.io

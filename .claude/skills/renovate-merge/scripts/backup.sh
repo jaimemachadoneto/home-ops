@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Usage: backup.sh <namespace> <app> [--postgres]
+# Usage: backup.sh <namespace> <app> [--postgres [<cluster>]]
 # Make a fresh backup before a merge that can change data:
 #  - a VolSync snapshot, if a ReplicationSource <app> exists in <namespace>;
-#  - with --postgres, a CNPG backup of postgres16, the same as the nightly one.
+#  - with --postgres, a CNPG backup of the cluster of the app, the same as the nightly
+#    one. The cluster is <app>-postgres in <namespace>, or <cluster> if you give it.
 # A backup can take 30 minutes: run this script in the background, not in the foreground.
 # Exit: 0 all backups complete, 1 a backup failed or did not complete in 30 minutes,
 #       3 no data to copy, 4 the hourly VolSync schedule is possibly stopped, 64 wrong arguments.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-need_args $# 2 "backup.sh <namespace> <app> [--postgres]"
-ns=$1 app=$2 postgres=${3:-}
+need_args $# 2 "backup.sh <namespace> <app> [--postgres [<cluster>]]"
+ns=$1 app=$2 postgres=${3:-} cluster=${4:-$2-postgres}
 stamp="renovate-$(date +%Y%m%d%H%M%S)"
 did=0
 
@@ -50,22 +51,22 @@ fi
 
 if [ "$postgres" = "--postgres" ]; then
   did=1
-  kubectl -n database apply -f - >/dev/null <<YAML
+  kubectl -n "$ns" apply -f - >/dev/null <<YAML
 apiVersion: postgresql.cnpg.io/v1
 kind: Backup
 metadata:
   name: $stamp
 spec:
   cluster:
-    name: postgres16
+    name: $cluster
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
 YAML
-  log "CNPG backup $stamp started"
+  log "CNPG backup $ns/$cluster $stamp started"
   phase=""
   for _ in $(seq 1 120); do
-    phase=$(kubectl -n database get backup "$stamp" -o jsonpath='{.status.phase}')
+    phase=$(kubectl -n "$ns" get backup "$stamp" -o jsonpath='{.status.phase}')
     case $phase in
       completed) echo "CNPG backup $stamp complete"; break ;;
       failed) echo "CNPG backup $stamp failed"; exit 1 ;;

@@ -4,7 +4,7 @@
 # policy holds also if a script or a model sends another change.
 # - GitRepository flux-system: only the reconcile annotation can change.
 # - ReplicationSource: only spec.trigger.manual can change (a manual backup).
-# - Backup: only the Backup of backup.sh (postgres16 in database).
+# - Backup: only the Backup of backup.sh (a CNPG cluster <name>-postgres).
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
@@ -77,17 +77,16 @@ spec:
     # other field, no plugin parameter, and no finalizer or owner reference.
     - expression: >-
         variables.kind != 'backups' ||
-        (request.namespace == 'database' &&
-        object.spec.all(k, k in ['cluster', 'method', 'pluginConfiguration']) &&
-        object.spec.cluster.name == 'postgres16' &&
+        (object.spec.all(k, k in ['cluster', 'method', 'pluginConfiguration']) &&
+        object.spec.cluster.name.endsWith('-postgres') &&
         has(object.spec.method) && object.spec.method == 'plugin' &&
         has(object.spec.pluginConfiguration) &&
         object.spec.pluginConfiguration.all(k, k == 'name') &&
         object.spec.pluginConfiguration.name == 'barman-cloud.cloudnative-pg.io' &&
         !has(object.metadata.finalizers) && !has(object.metadata.ownerReferences))
       message: >-
-        hermes-dev-renovate can create only the Backup of backup.sh: postgres16
-        in database, with the barman-cloud plugin and no other field.
+        hermes-dev-renovate can create only the Backup of backup.sh: a cluster
+        <name>-postgres, with the barman-cloud plugin and no other field.
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding

@@ -1,20 +1,64 @@
 {
   "Servers": {
     "1": {
-      "Name": "postgres",
+      "Name": "authentik",
       "Group": "Servers",
-      "Host": "postgres16-rw.database.svc.cluster.local",
+      "Host": "authentik-postgres-rw.selfhosted.svc.cluster.local",
       "Port": 5432,
-      "MaintenanceDB": "postgres",
-      "Username": "postgres",
-      "SSLMode": "prefer",
-      "SSLCert": "<STORAGE_DIR>/.postgresql/postgresql.crt",
-      "SSLKey": "<STORAGE_DIR>/.postgresql/postgresql.key",
-      "SSLCompression": 0,
-      "Timeout": 10,
-      "UseSSHTunnel": 0,
-      "TunnelPort": "22",
-      "TunnelAuthentication": 0
+      "MaintenanceDB": "authentik",
+      "Username": "user",
+      "SSLMode": "require",
+      "Timeout": 10
+    },
+    "2": {
+      "Name": "email-triage",
+      "Group": "Servers",
+      "Host": "email-triage-postgres-rw.ai.svc.cluster.local",
+      "Port": 5432,
+      "MaintenanceDB": "email_triage",
+      "Username": "email_triage",
+      "SSLMode": "require",
+      "Timeout": 10
+    },
+    "3": {
+      "Name": "litellm",
+      "Group": "Servers",
+      "Host": "litellm-postgres-rw.ai.svc.cluster.local",
+      "Port": 5432,
+      "MaintenanceDB": "litellm",
+      "Username": "litellm",
+      "SSLMode": "require",
+      "Timeout": 10
+    },
+    "4": {
+      "Name": "obsidian-mcp",
+      "Group": "Servers",
+      "Host": "obsidian-mcp-postgres-rw.selfhosted.svc.cluster.local",
+      "Port": 5432,
+      "MaintenanceDB": "obsidian_mcp",
+      "Username": "obsidian_mcp",
+      "SSLMode": "require",
+      "Timeout": 10
+    },
+    "5": {
+      "Name": "openwebui",
+      "Group": "Servers",
+      "Host": "openwebui-postgres-rw.selfhosted.svc.cluster.local",
+      "Port": 5432,
+      "MaintenanceDB": "openwebui",
+      "Username": "openwebui",
+      "SSLMode": "require",
+      "Timeout": 10
+    },
+    "6": {
+      "Name": "paperless-mcp",
+      "Group": "Servers",
+      "Host": "paperless-mcp-postgres-rw.selfhosted.svc.cluster.local",
+      "Port": 5432,
+      "MaintenanceDB": "paperless_mcp",
+      "Username": "paperless_mcp",
+      "SSLMode": "require",
+      "Timeout": 10
     }
   }
 }

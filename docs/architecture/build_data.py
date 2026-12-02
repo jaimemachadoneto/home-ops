@@ -9,7 +9,7 @@ INFRA = {  # id: (label, group, note, evidence path, line)
  'ceph': ('Rook Ceph', 'storage', 'ceph-block PVCs', 'kubernetes/apps/rook-ceph/rook-ceph/cluster/helmrelease.yaml', 4),
  'openebs': ('OpenEBS hostpath', 'storage', 'Local disk volumes', 'kubernetes/apps/openebs/openebs/app/helmrelease.yaml', 34),
  'volsync': ('VolSync + Kopia', 'storage', 'Hourly PVC snapshots to a Kopia repo on the NAS', 'kubernetes/components/volsync/replicationsource.yaml', 8),
- 'postgres': ('CloudNativePG', 'data', 'postgres16, 2 instances', 'kubernetes/apps/database/cloudnative-pg/cluster/cluster16.yaml', 4),
+ 'postgres': ('CloudNativePG', 'data', 'One PG18 cluster for each app', 'kubernetes/components/cnpg/pg18/cluster.yaml', 4),
  'dragonfly': ('Dragonfly', 'data', 'Redis-compatible cache, 3 replicas', 'kubernetes/apps/database/dragonfly/cluster/cluster.yaml', 4),
  'litellm': ('LiteLLM', 'ai', 'Model and MCP gateway', 'kubernetes/apps/ai/litellm/app/litellmproxy.yaml', 4),
  'aihost': ('AI host (3 GPUs)', 'ai', 'Off-cluster Docker host: Ollama, TEI, speech', 'hosts/ai/README.md', 3),
@@ -19,7 +19,7 @@ INFRA = {  # id: (label, group, note, evidence path, line)
 }
 SHORT = {'nas': 'NAS', 'ceph': 'Ceph', 'openebs': 'OpenEBS', 'volsync': 'VolSync', 'postgres': 'Postgres', 'dragonfly': 'Dragonfly', 'litellm': 'LiteLLM', 'aihost': 'AI host', 'igpu': 'iGPU', 'eso': 'Secrets', 'route': 'Gateway'}
 PAT = {'nas': r'nas\.jaimenet\.com', 'ceph': r'ceph-block|ceph-filesystem', 'openebs': r'openebs-hostpath',
- 'volsync': r'components/volsync', 'postgres': r'postgres16|postgres-init', 'dragonfly': r'dragonfly\.database',
+ 'volsync': r'components/volsync', 'postgres': r'components/cnpg', 'dragonfly': r'dragonfly\.database',
  'litellm': r'litellm\.ai\.svc|litellm:4000', 'aihost': r'ai\.local|10\.30\.50\.13', 'igpu': r'components/gpu',
  'eso': r'kind: ExternalSecret', 'route': r'kind: HTTPRoute|kind: Ingress|gethomepage\.dev/enabled'}
 NS, svcs = [], []

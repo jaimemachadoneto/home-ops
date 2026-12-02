@@ -18,7 +18,7 @@ different in Hermes.
 
 The cluster account `hermes-dev-renovate` can read Flux objects and pods,
 reconcile the GitRepository `flux-system`, start a VolSync backup, and
-create a Backup of `postgres16`. The cluster refuses each other change. If
+create a Backup of a CNPG cluster `<name>-postgres`. The cluster refuses each other change. If
 a script fails with "forbidden" or with "ValidatingAdmissionPolicy", stop
 the loop and write the error in the plan note.
 
