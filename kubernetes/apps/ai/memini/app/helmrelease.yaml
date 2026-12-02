@@ -104,6 +104,13 @@ spec:
     persistence:
       data:
         existingClaim: memini
+      # The root filesystem is read-only. SQLite writes temp files for a large
+      # sort or check, and without a writable /tmp the fsck fails with
+      # "sqlite3: disk I/O error" (2026-12-02).
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
     route:
       internal:
         enabled: true
@@ -111,6 +118,8 @@ spec:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: AI
           gethomepage.dev/name: memini
+          # Only the server: the fsck Job pods also have the name label.
+          gethomepage.dev/pod-selector: app.kubernetes.io/name=memini,app.kubernetes.io/controller=main
           gethomepage.dev/icon: mdi-brain
           gethomepage.dev/description: Long-term memory for AI agents
           # Homepage takes the path of the first rule (/v1/) otherwise.
