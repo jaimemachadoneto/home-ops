@@ -39,13 +39,46 @@ spec:
     gatewayAPI:
       enabled: false
     # Flow data to write each network policy from real traffic, and to see
-    # what a policy drops (Work 2 ticket 10). The relay serves all nodes. No UI.
+    # what a policy drops (Work 2 ticket 10). The relay serves all nodes.
     hubble:
       enabled: true
       metrics:
-        enabled:
-          - drop
-          - policy:sourceContext=app|workload-name|reserved-identity;destinationContext=app|workload-name|reserved-identity;labelsContext=source_namespace,destination_namespace
+        # Dynamic metrics, because only they take a pod filter. The policy
+        # metric records a flow only where a policy applies, so the egress of
+        # an app comes from the flow metrics. They count only the pods of
+        # tickets 10d-10f, so that internet addresses do not make a series
+        # for each pod of the cluster. Remove them after the egress rules.
+        dynamic:
+          enabled: true
+          config:
+            content:
+              - name: drop
+              - name: policy
+                contextOptions:
+                  - name: sourceContext
+                    values: [app, workload-name, reserved-identity]
+                  - name: destinationContext
+                    values: [app, workload-name, reserved-identity]
+                  - name: labelsContext
+                    values: [source_namespace, destination_namespace]
+              - name: flow
+                contextOptions:
+                  - name: sourceContext
+                    values: [workload-name, reserved-identity]
+                  - name: destinationContext
+                    values: [workload-name, dns, ip]
+                  - name: labelsContext
+                    values: [source_namespace, destination_namespace, traffic_direction]
+                includeFilters:
+                  - source_pod:
+                      - flux-system/notification-controller-
+                      - network/cloudflared-
+                      - observability/kromgo-
+                      - renovate/renovate-operator-
+                      - selfhosted/atuin-
+                      - selfhosted/authentik-server-
+                      - selfhosted/authentik-worker-
+                      - ai/litellm-
         serviceMonitor:
           enabled: true
         dashboards:
