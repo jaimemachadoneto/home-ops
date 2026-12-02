@@ -1,6 +1,7 @@
 ---
 # Only envoy-external reaches the Kromgo API on port 8080: the public badges.
 # The kubelet probes use port 8888. Hubble showed no other caller in 6 hours.
+# Kromgo calls only Prometheus (PROMETHEUS_URL in helmrelease.yaml).
 # yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -26,3 +27,25 @@ spec:
         - ports:
             - port: "8888"
               protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    # DNS. The dns rule sends the lookups through the Cilium DNS proxy, so
+    # Hubble shows the names.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
