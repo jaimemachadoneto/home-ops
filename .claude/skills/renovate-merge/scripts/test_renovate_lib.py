@@ -136,11 +136,11 @@ class CrdVerdict(unittest.TestCase):
         self.assertEqual(lib.crd_verdict("a: 1\n", "a: 2\n", []), "change-unhandled")
 
 
-def ks(name, ready="True", reason="ReconciliationSucceeded", rev="main@sha1:abc123", suspend=False):
+def ks(name, ready="True", reason="ReconciliationSucceeded", rev="main@sha1:abc123", suspend=False, message=""):
     return {
         "metadata": {"namespace": "ns", "name": name},
         "spec": {"suspend": suspend},
-        "status": {"lastAppliedRevision": rev, "conditions": [{"type": "Ready", "status": ready, "reason": reason, "message": ""}]},
+        "status": {"lastAppliedRevision": rev, "conditions": [{"type": "Ready", "status": ready, "reason": reason, "message": message}]},
     }
 
 
@@ -181,6 +181,15 @@ class AssessHealth(unittest.TestCase):
     def test_dependency_not_ready_is_progressing(self):
         state, _ = self.assess([ks("a", ready="False", reason="DependencyNotReady")])
         self.assertEqual(state, "progressing")
+
+    def test_artifact_failed_source_not_ready_is_progressing(self):
+        msg = "Source is not ready, artifact not found, retrying in 5s"
+        state, _ = self.assess([ks("a", ready="False", reason="ArtifactFailed", message=msg)])
+        self.assertEqual(state, "progressing")
+
+    def test_artifact_failed_other_message_is_failed(self):
+        state, _ = self.assess([ks("a", ready="False", reason="ArtifactFailed", message="failed to download: 404")])
+        self.assertEqual(state, "failed")
 
     def test_build_failed_is_failed(self):
         state, problems = self.assess([ks("a", ready="False", reason="BuildFailed")])
