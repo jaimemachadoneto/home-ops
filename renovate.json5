@@ -19,13 +19,14 @@
   },
   packageRules: [
     {
-      // A tag can point to a new image or chart at any time. The digest
-      // makes each change a PR. The flux manager adds `digest:` under the
-      // `ref.tag` of each OCIRepository chart (Work 2 ticket 9d), and Flux
-      // then pulls that digest.
-      description: "Pin the container images and the OCI charts by digest",
+      // A tag can point to a new image at any time. The digest makes each
+      // change of the image a PR. Not the flux manager: flux-local in CI
+      // gives an OCIRepository `ref.digest` to `helm template --version`,
+      // which fails, so no chart PR can pass CI (#885, #945).
+      // TODO: Pin the OCI charts again when flux-local renders a digest ref.
+      description: "Pin the container images of the cluster and the Docker hosts by digest",
       matchDatasources: ["docker"],
-      matchManagers: ["kubernetes", "helm-values", "docker-compose", "flux"],
+      matchManagers: ["kubernetes", "helm-values", "docker-compose"],
       matchFileNames: ["kubernetes/**", "hosts/**"],
       pinDigests: true,
     },
