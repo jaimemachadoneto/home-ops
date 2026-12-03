@@ -36,7 +36,7 @@ spec:
               repository: ghcr.io/jaimemachadoneto/bank-report
               # Pin an immutable tag. `main` moves under you; CI also publishes
               # sha-<commit> for exactly this.
-              tag: sha-9615d6bf405efd271b3446939aaa8e4d60fb24a5@sha256:8896d34289e7cbab372fe619d677b4eeb2918146aadaf1b732c57a9fe86cfbf9
+              tag: sha-0b2bd81a4b77a90cef604e78d3f992a0bf4e3e65@sha256:3cc48df7d93299a6c4abe7f6fb20030768f5145d6950fe88fef6f0af42f98e67
             env:
               NODE_ENV: production
               PORT: &httpPort 3000
