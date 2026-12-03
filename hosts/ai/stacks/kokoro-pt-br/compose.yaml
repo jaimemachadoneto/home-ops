@@ -2,7 +2,7 @@
 # Text to speech, a test next to the piper stack.
 services:
   kokoro-tts:
-    image: ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0
+    image: ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0@sha256:f027cfc59d7ae3cb283365248b3177c68d36bc5701c1385783a285262316687b
     container_name: kokoro-tts
     restart: unless-stopped
     ports:
