@@ -40,7 +40,7 @@ spec:
             image:
               repository: ghcr.io/jaimemachadoneto/browser-sessions
               # Immutable: CI publishes sha-<short commit> for every push to main.
-              tag: sha-373663c4226375184eda2b49b7dff131f8a9f83d
+              tag: sha-373663c4226375184eda2b49b7dff131f8a9f83d@sha256:ab0316ac55be6e38700bbb7b005badf7f6efd04cebbc6f37e04905422fe07c49
             env:
               BWS_PORT: &httpPort 8080
               # OIDC redirects, the admin UI's Origin check and the MCP URLs
