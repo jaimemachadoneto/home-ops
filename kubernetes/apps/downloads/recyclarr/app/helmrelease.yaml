@@ -74,3 +74,8 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /config/logs
+      # The entrypoint writes the crontab to /tmp, and the root file system is read-only.
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
