@@ -6,3 +6,4 @@ resources:
   - ./oomkilled.yaml
   - ./zfs.yaml
   - ./ai-host.yaml
+  - ./nas.yaml

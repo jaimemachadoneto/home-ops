@@ -210,3 +210,7 @@ test-flux-ops-mcp-vap:
 [doc('Test what the account hermes-dev-renovate can change, with a temporary API server')]
 test-hermes-renovate-vap:
   scripts/test-hermes-renovate-vap.sh
+
+[doc('Test the Postgres backup alerts and the NAS alerts with promtool')]
+test-backup-alerts:
+  scripts/test-backup-alerts.sh
