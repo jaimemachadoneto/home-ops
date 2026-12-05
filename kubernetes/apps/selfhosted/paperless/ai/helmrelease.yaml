@@ -60,12 +60,15 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
+            # The local embedding worker (multilingual-e5-small, 4 threads)
+            # of the RAG index uses more than 1Gi. With a 1Gi limit the
+            # container is OOMKilled at each index run.
             resources:
               requests:
                 cpu: 10m
-                memory: 256Mi
-              limits:
                 memory: 1Gi
+              limits:
+                memory: 2Gi
         initContainers:
           # Write the Paperless user and the provider settings of git (and of
           # externalsecret.yaml) into data/.env, so the startup
