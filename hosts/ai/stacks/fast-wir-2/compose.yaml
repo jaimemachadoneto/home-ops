@@ -16,7 +16,7 @@
 # Each "$" is written "$$" because Compose reads "$" in the text of a config.
 services:
   wyoming-whisper:
-    image: lscr.io/linuxserver/faster-whisper:gpu-v3.9.1-ls79@sha256:724b3588a08d747c201e6a6a6e65843c777ec0ab64cad4aa3ba1a7f8dc5b8871
+    image: lscr.io/linuxserver/faster-whisper:gpu-v3.12.0-ls84@sha256:366471e3c4bf0c39de4a5647125ca746d7a0ecdcf2f9679892a9c303645bda66
     container_name: wyoming-whisper-ptbr
     restart: unless-stopped
     ports:
