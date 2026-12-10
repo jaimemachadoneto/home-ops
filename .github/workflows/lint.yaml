@@ -179,7 +179,7 @@ jobs:
       if: steps.changed-files.outputs.changed_files != '[]'
       run: pip install --user ansible==13.1.0 ansible-lint==25.8.2
 
-    # The inventory test reads the output of ansible-inventory.
+    # The inventory test reads the output of ansible-inventory. The Semaphore test reads provision.py.
     - name: Run the inventory and Semaphore tests
       if: steps.changed-files.outputs.changed_files != '[]'
       run: |

@@ -64,12 +64,13 @@ class InventoryTest(unittest.TestCase):
         inventory_dir = os.path.join(ANSIBLE_DIR, "inventory")
         for name, v in self.hosts.items():
             args = v.get("ansible_ssh_common_args", "")
+            self.assertIn("UserKnownHostsFile=", args, name)
             self.assertIn("{{ inventory_dir }}", args, name)
             args = args.replace("{{ inventory_dir }}", inventory_dir)
             path = os.path.normpath(args.split("UserKnownHostsFile=", 1)[1].split()[0])
             self.assertTrue(os.path.isfile(path), f"{name}: {path}")
 
-    # The update template of Semaphore leaves out this host by name.
+    # The update template of Semaphore excludes this host by name.
     def test_semaphore_host_exists_for_the_update_limit(self):
         self.assertIn("semaphore", self.members("lxc"))
 

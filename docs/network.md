@@ -37,7 +37,7 @@ UCG-Fiber (PPPoE — Digi Spain)
     ├── VLAN 30  — Media       10.30.30.0/23   (TVs, Alexas, streaming sticks)
     ├── VLAN 40  — Guest       10.30.40.0/23   (Isolated internet-only)
     ├── VLAN 50  — Services    10.30.50.0/23   (K8s nodes, NAS, HA VM, Plex VM)
-    ├── VLAN 70  — AI Agents    10.30.70.0/24  (AI agents; no firewall rules are documented)
+    ├── VLAN 70  — AI Agents    10.30.70.0/24  (AI agents; no firewall rules are documented yet)
     └── Management (untagged)  10.30.3.0/24   (UCG, switches, APs, Proxmox nodes)
 
 Proxmox Cluster (Management network, untagged)
@@ -84,7 +84,7 @@ How clients reach services:
 | 40 | Guest | 10.30.40.0/23 | 10.30.40.1 | 10.30.40.10–10.30.41.200 | Visitor wifi, isolated |
 | 50 | Services | 10.30.50.0/23 | 10.30.50.1 | 10.30.50.101–10.30.51.150 | K8s, NAS, HA, Plex |
 | untagged | Management | 10.30.3.0/24 | 10.30.3.1 | not documented | UCG, switches, APs, Proxmox |
-| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | not documented | Holds AI agents. No firewall rules are documented. |
+| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | not documented | Holds AI agents. No firewall rules are documented yet. |
 
 ### Reserved Static IPs
 

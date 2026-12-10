@@ -24,7 +24,7 @@ Jaime Machado Leite — Barcelona, Spain.
 | 40 | Guest | 10.30.40.0/23 | 10.30.40.1 | Isolated internet-only |
 | 50 | Services | 10.30.50.0/23 | 10.30.50.1 | K8s nodes, NAS, HA, Plex |
 | untagged | Management | 10.30.3.0/24 | 10.30.3.1 | UCG, switches, APs, Proxmox nodes |
-| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | Holds AI agents. No firewall rules are documented. |
+| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | Holds AI agents. No firewall rules are documented yet. |
 
 ### Key Static IPs
 

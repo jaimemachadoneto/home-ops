@@ -147,8 +147,8 @@ script also refuses to run if the expected files are missing, so a layout
 change cannot leave it quietly archiving something stale.
 
 The script keeps the archives for 14 days in `/opt/semaphore/backups`.
-It copies them to the NAS for 30 days only when a share is mounted at
-`/mnt/semaphore-backup`. No share is mounted at this time.
+It keeps a copy on the NAS for 30 days, but only when a share is mounted
+at `/mnt/semaphore-backup`. No share is mounted at this time.
 Archives are about 32 KB.
 
 ### No offsite copy
