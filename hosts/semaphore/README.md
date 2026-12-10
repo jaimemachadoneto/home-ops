@@ -60,8 +60,8 @@ environment, one template per playbook, and the schedules below.
 `provision.py` is create-only. It never updates an object that exists. After
 the merge, do these steps in the Semaphore UI:
 
-- Delete the template `apt-update` and its schedule.
-- Remove `ANSIBLE_HOST_KEY_CHECKING=False` from the live `default` environment.
+1. Delete the template `apt-update` and its schedule.
+2. Remove `ANSIBLE_HOST_KEY_CHECKING=False` from the live `default` environment.
   `provision.py` does not update an environment that exists.
 
 ### Inventory
@@ -146,7 +146,9 @@ so a bad archive fails the backup loudly rather than during a restore. The
 script also refuses to run if the expected files are missing, so a layout
 change cannot leave it quietly archiving something stale.
 
-Retention is 14 days locally in `/opt/semaphore/backups`. The script also copies to the NAS (30 days) only when a share is mounted at `/mnt/semaphore-backup`. No share is mounted now.
+The script keeps the archives for 14 days in `/opt/semaphore/backups`.
+It copies them to the NAS for 30 days only when a share is mounted at
+`/mnt/semaphore-backup`. No share is mounted at this time.
 Archives are about 32 KB.
 
 ### No offsite copy
