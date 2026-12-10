@@ -20,9 +20,6 @@ spec:
       name: vpn-tv-escritorio-httproute
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: vpn-ui-httproute
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
       name: zigbee-casa-radio-httproute
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
