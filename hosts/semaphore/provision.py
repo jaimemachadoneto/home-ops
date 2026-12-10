@@ -11,7 +11,7 @@ missing, so re-running it after adding a playbook is safe.
 
 Designed to run ON the Semaphore host, so the SSH private key never leaves it:
 
-    ssh root@semaphore.local.jaimenet.com 'python3 -' < provision.py
+    ssh root@semaphore.local.<domain> 'python3 -' < provision.py
 
 Configuration comes from the environment, with defaults suited to that host:
 

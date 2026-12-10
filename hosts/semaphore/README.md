@@ -55,7 +55,47 @@ Running it *on* the host means the SSH private key never leaves that machine.
 
 What it creates: a `home-ops` project, an `ssh-root` key, the git repository, a
 `home-ops` inventory pointing at `ansible/inventory/hosts.yml`, a `default`
-environment, one template per playbook, and a nightly `z2m-watchdog` schedule.
+environment, one template per playbook, and the schedules below.
+
+`provision.py` is create-only. It never updates an object that exists. After
+the merge, do these steps in the Semaphore UI:
+
+- Delete the template `apt-update` and its schedule.
+- Remove `ANSIBLE_HOST_KEY_CHECKING=False` from the live `default` environment.
+  `provision.py` does not update an environment that exists.
+
+### Inventory
+
+`ansible/inventory/hosts.yml` lists 14 managed hosts. Each has a short name by
+role. Its IP address is in `ansible_host`.
+
+| Group | Hosts |
+|---|---|
+| `proxmox` | `tiny` 10.30.3.2, `ares` 10.30.3.3, `jmn-medusa` 10.30.3.5 |
+| `lxc` | the eleven guests: `mqtt`, `ai`, `plex`, `vpntor`, `kasm`, `semaphore`, `nexterm`, `vpnstream-escritorio`, `vpnstream-casal`, `zig2mq-garagem`, `zig2mq-casa` |
+| `apt` | the Proxmox nodes and the Debian and Ubuntu guests |
+| `alpine` | `zig2mq-garagem`, `zig2mq-casa` |
+| `zigbee2mqtt` | the two Alpine guests |
+
+`ansible/known_hosts` holds the public host key of each managed host. Host key
+checking is on. The keys come from each host through Proxmox. Use the node
+shell or `pct exec`. Do not take them from the workstation of the operator.
+
+Semaphore must reach the three Proxmox nodes on TCP 22. Add a UniFi rule from
+`10.30.51.104` to `10.30.3.0/24`.
+
+### Templates
+
+| Template | Playbook | Run |
+|---|---|---|
+| `ping` | `ping.yml` | manual |
+| `update` | `update.yml` | Sunday 05:00. The limit excludes the `semaphore` host |
+| `update-proxmox` | `update-proxmox.yml` | manual only, one node at a time |
+| `z2m-watchdog` | `z2m-watchdog.yml` | nightly 04:00 |
+| `authorize-semaphore-key` | `authorize-semaphore-key.yml` | manual |
+
+`update` and `update-proxmox` do not reboot a host. They report the hosts that
+need a reboot.
 
 ### The environment matters
 
@@ -106,22 +146,14 @@ so a bad archive fails the backup loudly rather than during a restore. The
 script also refuses to run if the expected files are missing, so a layout
 change cannot leave it quietly archiving something stale.
 
-Retention is 14 days locally in `/opt/semaphore/backups` and 30 days on the
-NAS. Archives are ~32 KB.
+Retention is 14 days locally in `/opt/semaphore/backups`. The script also copies to the NAS (30 days) only when a share is mounted at `/mnt/semaphore-backup`. No share is mounted now.
+Archives are about 32 KB.
 
-### Offsite copies are Proxmox's job
+### No offsite copy
 
-The nightly archives stay on the container; getting them off it is handled by
-**`vzdump` of the whole LXC** on the PVE host, not by this container pushing to
-a share.
-
-That split is deliberate rather than a fallback. A `vzdump` of a running
-container copies the SQLite database mid-write; WAL usually makes that
-recoverable, but "usually" is thin cover for the store holding credentials to
-every host in the fleet. The nightly logical snapshot is already consistent and
-integrity-checked, so `vzdump` sweeps up known-good archives regardless of what
-it catches the live database doing. Two layers, and the cheap one does the hard
-part.
+No backup job runs on Proxmox. The nightly archives stay only in the LXC.
+If the LXC is lost, the archives are lost too. Keep a copy of the key
+`SEMAPHORE_ACCESS_KEY_ENCRYPTION` somewhere else.
 
 The container is deliberately **unprivileged**, which means it cannot mount NFS
 at all - the kernel refuses it from inside a user namespace no matter what the

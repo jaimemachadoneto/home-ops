@@ -7,7 +7,7 @@ metadata:
 spec:
   endpoints:
     - fqdn:
-        hostname: semaphore.local.jaimenet.com # Raspberry Pi 3B running Ansible Semaphore
+        hostname: semaphore.local.${SECRET_DOMAIN} # Raspberry Pi 3B running Ansible Semaphore
         port: 3000
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1

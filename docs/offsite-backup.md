@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | App PVCs (26 apps, see `docs/storage.md`) | VolSync + Kopia, hourly | NAS `/mnt/Data1/kubernetes` (NFS) | 24h / 7d / 2w |
 | Postgres, one cluster `<app>-postgres` for each app | Barman Cloud plugin (ObjectStore `<app>-postgres`): WAL continuously, base backup daily | NAS MinIO, `s3://cloudnative/<app>-postgres-pg18` | 31d |
-| Semaphore LXC | `hosts/semaphore/scripts/backup.sh` + Proxmox vzdump | NAS | 14d local |
+| Semaphore LXC | `hosts/semaphore/scripts/backup.sh` | LXC only: no Proxmox backup job runs | 14d local |
 | Documents, scans | rclone jobs + Paperless | NAS `/mnt/Data1/Documents` | none |
 | Keys (Kopia password, S3 keys, Talos secrets, age key) | 1Password | off-site | — |
 
@@ -61,7 +61,7 @@ du -sh /mnt/Data1/kubernetes /mnt/Data1/Documents <minio-data-path> <vzdump-path
 | --- | --- | --- |
 | `/mnt/Data1/kubernetes` | `kopia/` | off (Kopia already encrypts) |
 | MinIO data path of bucket `cloudnative` | `cnpg/` | **on** |
-| vzdump path | `vzdump/` | **on** |
+| vzdump path (no vzdump job runs on Proxmox now) | `vzdump/` | **on** |
 | `/mnt/Data1/Documents` | `documents/` | **on** |
 
    For each task: direction **PUSH**, transfer mode **SYNC**, tick
@@ -71,9 +71,6 @@ du -sh /mnt/Data1/kubernetes /mnt/Data1/Documents <minio-data-path> <vzdump-path
 3. Remote encryption uses rclone crypt. Store the encryption password and
    salt in 1Password (`r2-offsite`): without them the R2 copy is unreadable.
 4. Run each task once by hand and check the R2 bucket shows the folders.
-
-If the copy is well over 10 GB, vzdump is usually the bulk of it: send only
-the newest dump, or only the Semaphore LXC's.
 
 ### Known limitation
 
