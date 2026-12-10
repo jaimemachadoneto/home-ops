@@ -38,16 +38,6 @@
       changed_when: false
       check_mode: false
 
-    - name: Update the package lists
-      ansible.builtin.apt:
-        update_cache: true
-
-    # Keep the config files of the node when a package ships a new one.
-    - name: Upgrade all packages
-      ansible.builtin.apt:
-        upgrade: dist
-        dpkg_options: force-confold,force-confdef
-
     - name: Read the running kernel
       ansible.builtin.command: uname -r
       register: running_kernel
@@ -66,6 +56,16 @@
           | map('regex_replace', '^(.*)$', 'proxmox-kernel-\1-signed') | list) }}
       register: kernel_manual
       changed_when: kernel_manual.stdout_lines | reject('search', 'already') | list | length > 0
+
+    - name: Update the package lists
+      ansible.builtin.apt:
+        update_cache: true
+
+    # Keep the config files of the node when a package ships a new one.
+    - name: Upgrade all packages
+      ansible.builtin.apt:
+        upgrade: dist
+        dpkg_options: force-confold,force-confdef
 
     - name: Remove the packages that nothing needs
       ansible.builtin.apt:
@@ -110,15 +110,42 @@
       changed_when: false
       check_mode: false
 
+    # A pinned kernel boots next. Without a pin, the newest kernel boots next.
+    - name: Find the kernel that boots next
+      ansible.builtin.set_fact:
+        next_kernel: "{{ pin_after.stdout if pin_after.stdout else kernels.stdout_lines | last }}"
+
+    # A node without dkms has no module to build. The task is read-only.
+    - name: Read the DKMS modules
+      ansible.builtin.shell: >-
+        command -v dkms >/dev/null || exit 0; dkms status
+      args:
+        executable: /bin/bash
+      register: dkms_status
+      changed_when: false
+      check_mode: false
+
+    # A reboot into a kernel without the module would lose the driver.
+    - name: Stop if a DKMS module is not built for the kernel that boots next
+      ansible.builtin.assert:
+        that: >-
+          dkms_status.stdout_lines
+          | select('match', ((item ~ ', ' ~ next_kernel ~ ', ') | regex_escape) ~ '.*: installed')
+          | list | length > 0
+        fail_msg: >-
+          {{ inventory_hostname }}: the DKMS module {{ item }} is not installed for
+          the kernel {{ next_kernel }}. Pin the running kernel with
+          "proxmox-boot-tool kernel pin {{ running_kernel.stdout }}" before a reboot.
+        success_msg: "The DKMS module {{ item }} is installed for {{ next_kernel }}."
+      # A line without a kernel ("<module>/<version>: added") also names a module.
+      loop: "{{ dkms_status.stdout_lines | map('regex_replace', '^([^,:]+)[,:].*$', '\\1') | unique | list }}"
+
     - name: Look for the reboot-required file
       ansible.builtin.stat:
         path: /var/run/reboot-required
       register: reboot_required
 
-    # A pinned kernel boots next. Without a pin, the newest kernel boots next.
     - name: Report the reboot state
-      vars:
-        next_kernel: "{{ pin_after.stdout if pin_after.stdout else kernels.stdout_lines | last }}"
       ansible.builtin.debug:
         msg:
           - "Running kernel: {{ running_kernel.stdout }}"
