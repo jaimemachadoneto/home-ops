@@ -9,12 +9,12 @@
 #   ansible-playbook playbooks/authorize-semaphore-key.yml
 #
 - name: Authorize the Semaphore SSH key on managed hosts
-  hosts: semaphore
+  hosts: all
   gather_facts: false
   vars:
     semaphore_public_key: >-
       ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMksvpkvwTlEqjtRx90fpNlx7R25P0e0fH7os6r0Sntw
-      semaphore@semaphore.local.jaimenet.com
+      semaphore@semaphore
 
   tasks:
     # The fleet is a mix of Alpine and Debian/Ubuntu containers, and several ship
