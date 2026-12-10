@@ -23,6 +23,23 @@ class ProvisionConfigTest(unittest.TestCase):
             with self.subTest(schedule=sched["template"]):
                 self.assertIn(sched["template"], names)
 
+    def _payload(self, name):
+        spec = next(t for t in provision.TEMPLATES if t["name"] == name)
+        return provision.template_payload(spec, 1, 2, 3, 4)
+
+    def test_update_template_arguments_are_a_json_string(self):
+        self.assertEqual(
+            self._payload("update")["arguments"], '["--limit", "all:!semaphore"]'
+        )
+
+    def test_update_proxmox_template_has_no_arguments(self):
+        self.assertEqual(self._payload("update-proxmox")["arguments"], "[]")
+
+    def test_update_proxmox_has_no_schedule(self):
+        self.assertNotIn(
+            "update-proxmox", {s["template"] for s in provision.SCHEDULES}
+        )
+
     def test_host_key_checking_is_not_disabled(self):
         value = provision.ENVIRONMENT_VARS.get("ANSIBLE_HOST_KEY_CHECKING", "True")
         self.assertNotEqual(value.lower(), "false")

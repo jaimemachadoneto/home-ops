@@ -150,6 +150,22 @@ def ensure(label, listing, name, create):
     return created, True
 
 
+def template_payload(spec, project_id, inventory_id, repository_id, environment_id):
+    return {
+        "project_id": project_id,
+        "name": spec["name"],
+        "playbook": spec["playbook"],
+        "description": spec["description"],
+        "inventory_id": inventory_id,
+        "repository_id": repository_id,
+        "environment_id": environment_id,
+        "app": "ansible",
+        "type": "",
+        "arguments": json.dumps(spec.get("arguments", [])),
+        "allow_override_args_in_task": False,
+    }
+
+
 def main():
     print(f"Semaphore at {URL} ({'token' if TOKEN else 'password'} auth)")
     authenticate()
@@ -220,19 +236,9 @@ def main():
     for spec in TEMPLATES:
         tpl, _ = ensure(
             "template", existing_templates, spec["name"],
-            lambda s=spec: call("POST", base + "/templates", {
-                "project_id": pid,
-                "name": s["name"],
-                "playbook": s["playbook"],
-                "description": s["description"],
-                "inventory_id": inv["id"],
-                "repository_id": repo["id"],
-                "environment_id": env["id"],
-                "app": "ansible",
-                "type": "",
-                "arguments": json.dumps(s.get("arguments", [])),
-                "allow_override_args_in_task": False,
-            }),
+            lambda s=spec: call("POST", base + "/templates", template_payload(
+                s, pid, inv["id"], repo["id"], env["id"]
+            )),
         )
         by_name[spec["name"]] = tpl
 
