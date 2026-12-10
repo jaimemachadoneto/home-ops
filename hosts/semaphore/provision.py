@@ -55,7 +55,6 @@ ENVIRONMENT_NAME = "default"
 # explicitly or `roles: [z2m_watchdog]` will not resolve.
 ENVIRONMENT_VARS = {
     "ANSIBLE_ROLES_PATH": "ansible/roles",
-    "ANSIBLE_HOST_KEY_CHECKING": "False",
     "ANSIBLE_PIPELINING": "True",
 }
 
@@ -66,9 +65,16 @@ TEMPLATES = [
         "description": "Connectivity check across every managed host.",
     },
     {
-        "name": "apt-update",
-        "playbook": "ansible/playbooks/apt-update.yml",
-        "description": "Update and upgrade apt packages. Debian/Ubuntu hosts only.",
+        "name": "update",
+        "playbook": "ansible/playbooks/update.yml",
+        "description": "Update the packages of the LXC guests except Semaphore. No reboot.",
+        # Semaphore must not update itself while it runs the job.
+        "arguments": ["--limit", "all:!semaphore"],
+    },
+    {
+        "name": "update-proxmox",
+        "playbook": "ansible/playbooks/update-proxmox.yml",
+        "description": "Update the Proxmox nodes one at a time. Manual run only. No reboot.",
     },
     {
         "name": "z2m-watchdog",
@@ -83,10 +89,10 @@ TEMPLATES = [
 ]
 
 # Re-assert the watchdog config nightly so drift on the containers is corrected,
-# and pick up package updates weekly. apt-update skips non-apt hosts itself.
+# and run the update weekly. update-proxmox has no schedule: run it by hand.
 SCHEDULES = [
     {"template": "z2m-watchdog", "cron": "0 4 * * *"},
-    {"template": "apt-update", "cron": "0 5 * * 0"},
+    {"template": "update", "cron": "0 5 * * 0"},
 ]
 
 opener = urllib.request.build_opener(
@@ -224,7 +230,7 @@ def main():
                 "environment_id": env["id"],
                 "app": "ansible",
                 "type": "",
-                "arguments": "[]",
+                "arguments": json.dumps(s.get("arguments", [])),
                 "allow_override_args_in_task": False,
             }),
         )
