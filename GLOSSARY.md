@@ -21,9 +21,9 @@ A guest whose operating system updates through its own tool, such as Home Assist
 _Avoid_: unmanaged host
 
 **Update**:
-The installation of the newest packages of the current operating system release on a managed host.
+To install the newest packages of the current operating system release on a managed host. Apt does this with `full-upgrade` or `dist-upgrade`.
 _Avoid_: upgrade, patch
 
 **Release upgrade**:
-The move of a managed host to the next operating system release, for example from Debian 13 to Debian 14.
-_Avoid_: dist-upgrade, update
+To move a managed host to the next operating system release, for example from Debian 13 to Debian 14.
+_Avoid_: update

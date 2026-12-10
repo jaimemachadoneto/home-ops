@@ -13,7 +13,7 @@
   gather_facts: false
   vars:
     # The key works only from the Semaphore LXC.
-    semaphore_source_ip: 10.30.51.104
+    semaphore_source_ip: "{{ hostvars['semaphore'].ansible_host }}"
     semaphore_public_key: >-
       ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMksvpkvwTlEqjtRx90fpNlx7R25P0e0fH7os6r0Sntw
       semaphore@semaphore

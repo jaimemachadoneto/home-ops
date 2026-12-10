@@ -171,12 +171,20 @@ jobs:
       with:
         patterns: |-
           ansible/**
+          hosts/semaphore/**
           .ansible-lint
 
     # The full ansible package bundles the collections that the playbooks use.
     - name: Install ansible and ansible-lint
       if: steps.changed-files.outputs.changed_files != '[]'
-      run: pip install ansible==13.1.0 ansible-lint==25.8.2
+      run: pip install --user ansible==13.1.0 ansible-lint==25.8.2
+
+    # The inventory test reads the output of ansible-inventory.
+    - name: Run the inventory and Semaphore tests
+      if: steps.changed-files.outputs.changed_files != '[]'
+      run: |
+        python3 -m unittest discover -s ansible/tests
+        python3 -m unittest discover -s hosts/semaphore
 
     - name: Run ansible-lint
       if: steps.changed-files.outputs.changed_files != '[]'

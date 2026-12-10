@@ -2,7 +2,7 @@
 
 > **Stack:** UniFi (UCG-Fiber) · 6 VLANs · Kubernetes · Cilium Gateway API · cert-manager · Let's Encrypt DNS-01 (Cloudflare) · Home Assistant (dual-homed: Services + IoT)
 
-> **Status: target-state design — not yet implemented.** This document describes a planned redesign of the home network and is **not** the cluster's current configuration. Today the cluster runs on a flat `10.30.0.0/16` network (e.g. nodes like `10.30.4.1`, gateway `10.30.0.1`, kube-api VIP `10.30.6.50`, Cilium LB pool `10.30.6.30-199`), IoT devices are on VLAN 303 (`10.1.3.0/24` via multus, see `kubernetes/apps/network/multus/networks/iot.yaml`), a VPN macvlan already exists (`kubernetes/apps/network/multus/networks/vpn.yaml`, gateway `10.30.50.50` / `vpntor.${SECRET_DOMAIN}`), and ingress is handled by ingress-nginx (`kubernetes/apps/network/ingress-nginx/`) rather than Cilium Gateway API. Use this document as the reference target when planning the migration.
+> **Status: target-state design — not yet implemented.** This document describes a planned redesign of the home network and is **not** the cluster's current configuration. Today the cluster runs on a flat `10.30.0.0/16` network (e.g. Kubernetes nodes like `10.30.4.1`, gateway `10.30.0.1`, kube-api VIP `10.30.6.50`, Cilium LB pool `10.30.6.30-199`), IoT devices are on VLAN 303 (`10.1.3.0/24` via multus, see `kubernetes/apps/network/multus/networks/iot.yaml`), a VPN macvlan already exists (`kubernetes/apps/network/multus/networks/vpn.yaml`, gateway `10.30.50.50` / `vpntor.${SECRET_DOMAIN}`), and ingress is handled by ingress-nginx (`kubernetes/apps/network/ingress-nginx/`) rather than Cilium Gateway API. Use this document as the reference target when planning the migration.
 
 ---
 
@@ -37,7 +37,7 @@ UCG-Fiber (PPPoE — Digi Spain)
     ├── VLAN 30  — Media       10.30.30.0/23   (TVs, Alexas, streaming sticks)
     ├── VLAN 40  — Guest       10.30.40.0/23   (Isolated internet-only)
     ├── VLAN 50  — Services    10.30.50.0/23   (K8s nodes, NAS, HA VM, Plex VM)
-    ├── VLAN 70  — AI Agents    10.30.70.0/24  (AI agents; firewall rules not documented yet)
+    ├── VLAN 70  — AI Agents    10.30.70.0/24  (AI agents; no firewall rules are documented)
     └── Management (untagged)  10.30.3.0/24   (UCG, switches, APs, Proxmox nodes)
 
 Proxmox Cluster (Management network, untagged)
@@ -84,7 +84,7 @@ How clients reach services:
 | 40 | Guest | 10.30.40.0/23 | 10.30.40.1 | 10.30.40.10–10.30.41.200 | Visitor wifi, isolated |
 | 50 | Services | 10.30.50.0/23 | 10.30.50.1 | 10.30.50.101–10.30.51.150 | K8s, NAS, HA, Plex |
 | untagged | Management | 10.30.3.0/24 | 10.30.3.1 | not documented | UCG, switches, APs, Proxmox |
-| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | not documented | AI agents. Firewall rules not documented yet |
+| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | not documented | Holds AI agents. No firewall rules are documented. |
 
 ### Reserved Static IPs
 
@@ -159,10 +159,10 @@ Services (50) — wired only, no SSID.
 | NAS | Access | 50 | — |
 | Plex VM | Access | 50 | — |
 | Desktop (Main) | Access | 10 | — |
-| Proxmox host | Trunk | untagged | 50, 20 |
+| Proxmox node | Trunk | untagged | 50, 20 |
 | TV / streaming device | Access | 30 | — |
 
-The Proxmox host switch port trunks the untagged Management network (its own management IP) and VLANs 50 (K8s and HA primary NIC), and 20 (HA IoT subinterface).
+The switch port of a Proxmox node is a trunk. It carries the untagged Management network (the management IP of the node) and VLANs 50 (K8s and HA primary NIC) and 20 (HA IoT subinterface).
 
 ### 3.4 DHCP Reservations
 

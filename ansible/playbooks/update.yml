@@ -13,7 +13,7 @@
         update_cache: true
 
     # Keep the config files of the host when a package ships a new one.
-    - name: Upgrade all packages
+    - name: Install the newest packages
       ansible.builtin.apt:
         upgrade: full
         dpkg_options: force-confold,force-confdef
@@ -26,13 +26,13 @@
   hosts: lxc:&alpine
   become: true
   tasks:
-    - name: Upgrade all packages
+    - name: Install the newest packages
       community.general.apk:
         update_cache: true
         upgrade: true
 
-    # A bridge that does not run after the upgrade must fail the job.
-    # The retries give a service that restarts after the upgrade time to start.
+    # A bridge that does not run after the update must fail the job.
+    # The retries give a service that restarts after the update time to start.
     - name: Make sure that the zigbee2mqtt service runs
       ansible.builtin.command: rc-service zigbee2mqtt status
       register: z2m_status

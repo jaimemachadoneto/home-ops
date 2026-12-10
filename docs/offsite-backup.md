@@ -39,7 +39,7 @@ free tier storage is about $0.015 per GB-month. Size the copy first, in the
 TrueNAS shell:
 
 ```bash
-du -sh /mnt/Data1/kubernetes /mnt/Data1/Documents <minio-data-path> <vzdump-path>
+du -sh /mnt/Data1/kubernetes /mnt/Data1/Documents <minio-data-path>
 ```
 
 ### R2 side
@@ -61,7 +61,6 @@ du -sh /mnt/Data1/kubernetes /mnt/Data1/Documents <minio-data-path> <vzdump-path
 | --- | --- | --- |
 | `/mnt/Data1/kubernetes` | `kopia/` | off (Kopia already encrypts) |
 | MinIO data path of bucket `cloudnative` | `cnpg/` | **on** |
-| vzdump path (no vzdump job runs on Proxmox now) | `vzdump/` | **on** |
 | `/mnt/Data1/Documents` | `documents/` | **on** |
 
    For each task: direction **PUSH**, transfer mode **SYNC**, tick

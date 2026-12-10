@@ -24,7 +24,7 @@ Jaime Machado Leite — Barcelona, Spain.
 | 40 | Guest | 10.30.40.0/23 | 10.30.40.1 | Isolated internet-only |
 | 50 | Services | 10.30.50.0/23 | 10.30.50.1 | K8s nodes, NAS, HA, Plex |
 | untagged | Management | 10.30.3.0/24 | 10.30.3.1 | UCG, switches, APs, Proxmox nodes |
-| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | AI agents. Firewall rules not documented yet |
+| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | Holds AI agents. No firewall rules are documented. |
 
 ### Key Static IPs
 
@@ -50,8 +50,8 @@ Jaime Machado Leite — Barcelona, Spain.
 
 - **Proxmox VE** — 3-node cluster
 - Nodes on the **Management network** (untagged, `10.30.3.0/24`, gateway `10.30.3.1`): `10.30.3.2`, `10.30.3.3`, `10.30.3.5`
-- Host switch port is a trunk carrying untagged Management and VLANs 50, 20
-- The management network is untagged on `vmbr0`. All three nodes use the gateway `10.30.3.1` (UCG).
+- The switch port of each Proxmox node is a trunk. It carries the untagged Management network and VLANs 50 and 20.
+- All three nodes use the gateway `10.30.3.1` (UCG).
 - Bridge: `vmbr0`, VLAN-aware, `bridge-vids 2-4094`
 
 ### Kubernetes

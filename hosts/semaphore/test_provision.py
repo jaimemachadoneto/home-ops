@@ -40,6 +40,12 @@ class ProvisionConfigTest(unittest.TestCase):
             "update-proxmox", {s["template"] for s in provision.SCHEDULES}
         )
 
+    # Without this schedule the weekly update stops and no other test fails.
+    def test_update_runs_on_sunday_at_0500(self):
+        self.assertIn(
+            {"template": "update", "cron": "0 5 * * 0"}, provision.SCHEDULES
+        )
+
     def test_host_key_checking_is_not_disabled(self):
         value = provision.ENVIRONMENT_VARS.get("ANSIBLE_HOST_KEY_CHECKING", "True")
         self.assertNotEqual(value.lower(), "false")

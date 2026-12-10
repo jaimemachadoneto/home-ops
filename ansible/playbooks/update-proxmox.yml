@@ -20,7 +20,7 @@
       changed_when: false
       check_mode: false
 
-    # An upgrade of a node that is not in the quorum can break the cluster.
+    # An update of a node that is not in the quorum can break the cluster.
     - name: Stop if the cluster is not quorate
       ansible.builtin.assert:
         that: pvecm_status.stdout is regex('Quorate:\s+Yes')
@@ -62,7 +62,7 @@
         update_cache: true
 
     # Keep the config files of the node when a package ships a new one.
-    - name: Upgrade all packages
+    - name: Install the newest packages
       ansible.builtin.apt:
         upgrade: dist
         dpkg_options: force-confold,force-confdef
