@@ -1,0 +1,27 @@
+---
+# promtool unit tests of the NAS alerts (scripts/test-backup-alerts.sh).
+rule_files:
+  - nas.rules.yaml
+evaluation_interval: 1m
+tests:
+  # MinIO stops answering at minute 6.
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{job="probe/observability/nas-minio", instance="http://nas.example.com:9000/minio/health/live"}'
+        values: "1x5 0x15"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: NasMinioDown
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: NasMinioDown
+        exp_alerts:
+          - exp_labels:
+              instance: http://nas.example.com:9000/minio/health/live
+              job: probe/observability/nas-minio
+              severity: critical
+            exp_annotations:
+              summary: >-
+                MinIO on the NAS does not answer. The Postgres clusters cannot
+                archive WAL or make a base backup. Examine the MinIO app on
+                TrueNAS: after a restart of the NAS, it can stay stopped.
