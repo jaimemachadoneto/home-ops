@@ -11,7 +11,7 @@ missing, so re-running it after adding a playbook is safe.
 
 Designed to run ON the Semaphore host, so the SSH private key never leaves it:
 
-    ssh root@semaphore.local.jaimenet.com 'python3 -' < provision.py
+    ssh root@semaphore.local.<domain> 'python3 -' < provision.py
 
 Configuration comes from the environment, with defaults suited to that host:
 
@@ -55,7 +55,6 @@ ENVIRONMENT_NAME = "default"
 # explicitly or `roles: [z2m_watchdog]` will not resolve.
 ENVIRONMENT_VARS = {
     "ANSIBLE_ROLES_PATH": "ansible/roles",
-    "ANSIBLE_HOST_KEY_CHECKING": "False",
     "ANSIBLE_PIPELINING": "True",
 }
 
@@ -66,9 +65,16 @@ TEMPLATES = [
         "description": "Connectivity check across every managed host.",
     },
     {
-        "name": "apt-update",
-        "playbook": "ansible/playbooks/apt-update.yml",
-        "description": "Update and upgrade apt packages. Debian/Ubuntu hosts only.",
+        "name": "update",
+        "playbook": "ansible/playbooks/update.yml",
+        "description": "Update the packages of the LXC guests except Semaphore. No reboot.",
+        # Semaphore must not update itself while it runs the job.
+        "arguments": ["--limit", "all:!semaphore"],
+    },
+    {
+        "name": "update-proxmox",
+        "playbook": "ansible/playbooks/update-proxmox.yml",
+        "description": "Update the Proxmox nodes one at a time. Manual run only. No reboot.",
     },
     {
         "name": "z2m-watchdog",
@@ -83,10 +89,10 @@ TEMPLATES = [
 ]
 
 # Re-assert the watchdog config nightly so drift on the containers is corrected,
-# and pick up package updates weekly. apt-update skips non-apt hosts itself.
+# and run the update weekly. update-proxmox has no schedule: run it by hand.
 SCHEDULES = [
     {"template": "z2m-watchdog", "cron": "0 4 * * *"},
-    {"template": "apt-update", "cron": "0 5 * * 0"},
+    {"template": "update", "cron": "0 5 * * 0"},
 ]
 
 opener = urllib.request.build_opener(
@@ -142,6 +148,22 @@ def ensure(label, listing, name, create):
     created = create()
     print(f"  + {label:12} {name!r} (id {created['id']}) created")
     return created, True
+
+
+def template_payload(spec, project_id, inventory_id, repository_id, environment_id):
+    return {
+        "project_id": project_id,
+        "name": spec["name"],
+        "playbook": spec["playbook"],
+        "description": spec["description"],
+        "inventory_id": inventory_id,
+        "repository_id": repository_id,
+        "environment_id": environment_id,
+        "app": "ansible",
+        "type": "",
+        "arguments": json.dumps(spec.get("arguments", [])),
+        "allow_override_args_in_task": False,
+    }
 
 
 def main():
@@ -214,19 +236,9 @@ def main():
     for spec in TEMPLATES:
         tpl, _ = ensure(
             "template", existing_templates, spec["name"],
-            lambda s=spec: call("POST", base + "/templates", {
-                "project_id": pid,
-                "name": s["name"],
-                "playbook": s["playbook"],
-                "description": s["description"],
-                "inventory_id": inv["id"],
-                "repository_id": repo["id"],
-                "environment_id": env["id"],
-                "app": "ansible",
-                "type": "",
-                "arguments": "[]",
-                "allow_override_args_in_task": False,
-            }),
+            lambda s=spec: call("POST", base + "/templates", template_payload(
+                s, pid, inv["id"], repo["id"], env["id"]
+            )),
         )
         by_name[spec["name"]] = tpl
 

@@ -1,5 +1,5 @@
 ---
-# Authorises Semaphore's own SSH identity on the managed hosts, so Semaphore can
+# Authorize Semaphore's own SSH identity on the managed hosts, so Semaphore can
 # run the other playbooks in this repo without borrowing anyone's personal key.
 #
 # The keypair lives on the Semaphore host at /root/.ssh/semaphore_ansible; only
@@ -9,12 +9,14 @@
 #   ansible-playbook playbooks/authorize-semaphore-key.yml
 #
 - name: Authorize the Semaphore SSH key on managed hosts
-  hosts: semaphore
+  hosts: all
   gather_facts: false
   vars:
+    # The key works only from the Semaphore LXC.
+    semaphore_source_ip: "{{ hostvars['semaphore'].ansible_host }}"
     semaphore_public_key: >-
       ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMksvpkvwTlEqjtRx90fpNlx7R25P0e0fH7os6r0Sntw
-      semaphore@semaphore.local.jaimenet.com
+      semaphore@semaphore
 
   tasks:
     # The fleet is a mix of Alpine and Debian/Ubuntu containers, and several ship
@@ -26,9 +28,18 @@
         (apt-get update && apt-get install -y python3)
       changed_when: false
 
+    # On a Proxmox node, /root/.ssh/authorized_keys is a link to the key file of
+    # the cluster. The module would replace the link with a file. The cluster
+    # file replicates to all nodes, so each node checks it and the key is
+    # written once. The throttle stops two nodes from writing it together.
     - name: Authorize the Semaphore key for root
+      throttle: 1
       ansible.posix.authorized_key:
         user: root
         key: "{{ semaphore_public_key }}"
         state: present
+        key_options: 'from="{{ semaphore_source_ip }}"'
         exclusive: false
+        # manage_dir would chown and chmod /etc/pve/priv on pmxcfs.
+        manage_dir: "{{ inventory_hostname not in groups['proxmox'] }}"
+        path: "{{ '/etc/pve/priv/authorized_keys' if inventory_hostname in groups['proxmox'] else omit }}"

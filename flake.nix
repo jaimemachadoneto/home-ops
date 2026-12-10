@@ -59,6 +59,9 @@
             # Python
             python312
             makejinja
+            # Fleet management
+            ansible
+            ansible-lint
             # Kubernetes tools
             kubectl
             kubernetes-helm
@@ -89,6 +92,8 @@
           shellHook = ''
             # Set environment variables
             export JUST_UNSTABLE=1
+            # ansible-lint runs from the repo root and does not read ansible/ansible.cfg
+            export ANSIBLE_ROLES_PATH="$(pwd)/ansible/roles"
             #export KUBECONFIG="$(pwd)/kubeconfig"
             export TALOSCONFIG="$(pwd)/talosconfig"
             export MINIJINJA_CONFIG_FILE="$(pwd)/.minijinja.toml"

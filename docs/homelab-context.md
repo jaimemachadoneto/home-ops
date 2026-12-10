@@ -23,16 +23,17 @@ Jaime Machado Leite — Barcelona, Spain.
 | 30 | Media | 10.30.30.0/23 | 10.30.30.1 | TVs, Alexas, streaming sticks |
 | 40 | Guest | 10.30.40.0/23 | 10.30.40.1 | Isolated internet-only |
 | 50 | Services | 10.30.50.0/23 | 10.30.50.1 | K8s nodes, NAS, HA, Plex |
-| 98 | Management | 10.30.2.0/23 | 10.30.2.1 | UCG, switches, APs, Proxmox nodes |
+| untagged | Management | 10.30.3.0/24 | 10.30.3.1 | UCG, switches, APs, Proxmox nodes |
+| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | Holds AI agents. No firewall rules are documented yet. |
 
 ### Key Static IPs
 
 | IP | Role |
 |---|---|
-| 10.30.2.1 | UCG-Fiber |
-| 10.30.3.2 | Proxmox node 1 |
-| 10.30.3.3 | Proxmox node 2 |
-| 10.30.3.5 | Proxmox node 4 (jmn-medusa) |
+| 10.30.3.1 | UCG-Fiber |
+| 10.30.3.2 | Proxmox node `tiny` (gateway 10.30.3.1) |
+| 10.30.3.3 | Proxmox node `ares` (gateway 10.30.3.1) |
+| 10.30.3.5 | Proxmox node `jmn-medusa` (gateway 10.30.3.1) |
 | 10.30.20.5 | Home Assistant (IoT NIC) |
 | 10.30.50.5 | Home Assistant (Services NIC — primary) |
 | 10.30.50.6 | Plex VM |
@@ -48,8 +49,9 @@ Jaime Machado Leite — Barcelona, Spain.
 ### Hypervisor
 
 - **Proxmox VE** — 3-node cluster
-- Nodes on **VLAN 98 (Management)**: `10.30.3.2`, `10.30.3.3`, `10.30.3.5`
-- Host switch port is a trunk carrying VLANs 98, 50, 20
+- Nodes on the **Management network** (untagged, `10.30.3.0/24`, gateway `10.30.3.1`): `10.30.3.2`, `10.30.3.3`, `10.30.3.5`
+- The switch port of each Proxmox node is a trunk. It carries the untagged Management network and VLANs 50 and 20.
+- All three nodes use the gateway `10.30.3.1` (UCG).
 - Bridge: `vmbr0`, VLAN-aware, `bridge-vids 2-4094`
 
 ### Kubernetes
@@ -77,8 +79,8 @@ Jaime Machado Leite — Barcelona, Spain.
 - Challenge: **DNS-01 via Cloudflare**
 - Cloudflare API token secret: `cloudflare-api-token` in namespace `cert-manager`
 - One wildcard certificate:
-  - Resource: `jaimenet-wildcard` in namespace `networking`
-  - Secret: `jaimenet-wildcard-tls` in namespace `networking`
+  - Resource: `home-ops-jmn-dev` in namespace `networking`
+  - Secret: `home-ops-jmn-tls` in namespace `networking`
   - Covers: `*.${SECRET_DOMAIN}` and `${SECRET_DOMAIN}`
 - Gateway references this secret — no per-service certificates
 
@@ -100,7 +102,7 @@ Jaime Machado Leite — Barcelona, Spain.
   - `eth0.20` → `10.30.20.5/23`, no gateway (on-link only)
 - HA reaches IoT devices directly via `eth0.20` — no firewall rules needed
 - Exposed via Gateway at `home.${SECRET_DOMAIN}`
-- No NIC on Management (98), Main (10), or Media (30)
+- No NIC on Management, Main (10), or Media (30)
 
 ### Plex
 
@@ -243,13 +245,13 @@ Default deny inter-VLAN. Explicit allows:
 | Source | Destination | Ports | Reason |
 |---|---|---|---|
 | Main (10) | 10.30.50.200 | 443, 80 | All services via Gateway |
-| Main (10) | Management (98) | 8006, 22 | Proxmox/UCG admin |
+| Main (10) | Management | 8006, 22 | Proxmox/UCG admin |
 | Media (30) | 10.30.50.200 | 443 | Plex + Services via Gateway |
-| Management (98) | Services (50) | 22 | VM management |
-| Management (98) | Internet | any | Updates, VPN |
+| Management | Services (50) | 22 | VM management |
+| Management | Internet | any | Updates, VPN |
 | Services (50) | Internet | any | Image pulls, cert issuance |
 | IoT (20) | everywhere internal | — | Blocked |
-| Media (30) | Management (98) | — | Blocked |
+| Media (30) | Management | — | Blocked |
 | Guest (40) | everywhere internal | — | Blocked |
 
 HA → IoT is on-link via `eth0.20` — no firewall rule needed.

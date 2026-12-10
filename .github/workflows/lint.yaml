@@ -156,6 +156,52 @@ jobs:
           ghcr.io/renovatebot/renovate:45.12.1@sha256:2b85a6298319d2e1261293e00cec9009cbf47915f69828219e7c87c1b861f8ce \
           renovate-config-validator --strict --no-global renovate.json5 .renovate/*.json5
 
+  ansible:
+    name: ansible
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+
+    - name: Get changed files
+      id: changed-files
+      uses: bjw-s-labs/action-changed-files@147be9638332cf68fd60714a610509d7a9360d60 # v0.7.0
+      with:
+        patterns: |-
+          ansible/**
+          hosts/semaphore/**
+          .ansible-lint
+
+    # The full ansible package bundles the collections that the playbooks use.
+    - name: Install ansible and ansible-lint
+      if: steps.changed-files.outputs.changed_files != '[]'
+      run: pip install --user ansible==13.1.0 ansible-lint==25.8.2
+
+    # The inventory test reads the output of ansible-inventory. The Semaphore test reads provision.py.
+    - name: Run the inventory and Semaphore tests
+      if: steps.changed-files.outputs.changed_files != '[]'
+      run: |
+        python3 -m unittest discover -s ansible/tests
+        python3 -m unittest discover -s hosts/semaphore
+
+    - name: Run ansible-lint
+      if: steps.changed-files.outputs.changed_files != '[]'
+      env:
+        ANSIBLE_ROLES_PATH: ${{ github.workspace }}/ansible/roles
+      run: ansible-lint ansible/
+
+    - name: Check the playbook syntax
+      if: steps.changed-files.outputs.changed_files != '[]'
+      working-directory: ansible
+      run: |
+        status=0
+        for file in playbooks/*.yml; do
+          ansible-playbook --syntax-check "${file}" || status=1
+        done
+        exit "${status}"
+
   lint_success:
     needs:
     - actionlint
@@ -163,6 +209,7 @@ jobs:
     - markdownlint
     - compose
     - renovate-config
+    - ansible
     if: ${{ !cancelled() }}
     name: Lint successful
     runs-on: ubuntu-latest

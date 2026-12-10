@@ -7,7 +7,7 @@ first. What was done that day is summarised at the bottom.
 
 ### 1. Off-site copy and NAS protection (backups) — highest risk
 
-Every backup (Kopia repository, Postgres archive, Proxmox vzdump) lives on the
+Every backup (Kopia repository, Postgres archive) lives on the
 one TrueNAS box (2-disk mirror). Losing it, or ransomware/deletion through
 NFS/S3, loses live data and backups together. Steps in
 [offsite-backup.md](offsite-backup.md):
@@ -15,7 +15,7 @@ NFS/S3, loses live data and backups together. Steps in
 - [ ] TrueNAS: periodic ZFS snapshots of `Data1` (hourly kept 2 days, daily kept
       30 days). Five minutes, and protects against deletion from clients.
 - [ ] Size the off-site copy: `du -sh` of `/mnt/Data1/kubernetes`,
-      `/mnt/Data1/Documents`, the MinIO data path and the vzdump path.
+      `/mnt/Data1/Documents` and the MinIO data path.
 - [ ] Cloudflare R2 bucket + TrueNAS Cloud Sync tasks (nightly, after Kopia
       maintenance at 03:30). Encryption passwords in 1Password.
 - [ ] Restore one folder from R2 to prove it works.
