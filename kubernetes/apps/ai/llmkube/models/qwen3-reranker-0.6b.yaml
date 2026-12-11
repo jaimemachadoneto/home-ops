@@ -25,7 +25,7 @@ spec:
   runtime: llamacpp
   # CPU build. Swap to ghcr.io/ggml-org/llama.cpp:server-cuda once an
   # Nvidia GPU + device plugin are available.
-  image: ghcr.io/ggml-org/llama.cpp:server-b12949@sha256:df64ba4823d816624f4e14e6e79da6d1f876925905a7a4fb72a1ec868d5b5959
+  image: ghcr.io/ggml-org/llama.cpp:server-b13186@sha256:9abaead7ab047ce5b15d20277e42436f0b6298323c2cd1bedf8732c7dda8226c
   replicas: 1
   priority: normal
   contextSize: 16384
