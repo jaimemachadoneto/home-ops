@@ -278,7 +278,7 @@ handoffs() {
 handoffs default '{
   "personal": {"use": "mail, calendar and documents of Jaime: read, drafts, add an event; with an approval, a reply on a thread or a change of an event"},
   "kid": {"use": "the school mailbox: open items, messages, draft replies; with an approval, a message to the school"},
-  "house": {"use": "lights, scenes and media; the state of the house (sensors, temperature, presence); with an approval, a lock, the alarm or the heating"},
+  "house": {"use": "lights, scenes and media; the state of the house (sensors, temperature, presence); with an approval, a lock, the alarm, the heating, or a change of an automation and its helpers"},
   "infra": {"use": "the cluster and the network: diagnosis, health, the check of a rollout, a reconcile or a pod restart; with an approval, a suspend or a resume"},
   "dev": {"use": "code, fixes and deployments as a PR in the sandbox; with an approval, a release tag"},
   "research": {"use": "research and lessons with sources"},

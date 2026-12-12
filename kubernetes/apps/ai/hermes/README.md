@@ -243,7 +243,7 @@ existing thread or `kid` send to the school, and a log line could make
 `dev` push a release tag. Jaime accepted this on 2026-11-25 for the
 convenience of these edges. `soul-default.md` lists these actions, and the
 actions that never go through `default` (a forward to a new address, a
-delete of mail, a payment, an automation, a merge).
+delete of mail, a payment, a merge).
 
 ### Renovate
 
