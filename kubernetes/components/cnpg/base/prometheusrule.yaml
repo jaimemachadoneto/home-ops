@@ -39,6 +39,24 @@ spec:
           for: 15m
           labels:
             severity: critical
+        - alert: CNPGWalArchivingFailing
+          annotations:
+            description: Postgres cannot copy WAL of {{ $labels.namespace }}/${CNPG_NAME:=${APP}}-postgres to the object store. The last WAL copy succeeded {{ $value | humanizeDuration }} ago. Examine the ContinuousArchiving condition of the cluster and the MinIO of the NAS.
+            summary: Postgres WAL archiving fails
+          # The last failed copy is newer than the last good copy: Postgres
+          # tries again each minute while the object store is down. One
+          # failure that the next copy corrects does not fire. The value is the
+          # time since the last good copy.
+          expr: |-
+            (time() - max by (namespace, pod) (cnpg_pg_stat_archiver_last_archived_time{pod=~"${CNPG_NAME:=${APP}}-postgres-[0-9]+"}))
+              and on (namespace, pod)
+            (
+              max by (namespace, pod) (cnpg_pg_stat_archiver_last_failed_time{pod=~"${CNPG_NAME:=${APP}}-postgres-[0-9]+"})
+                > max by (namespace, pod) (cnpg_pg_stat_archiver_last_archived_time{pod=~"${CNPG_NAME:=${APP}}-postgres-[0-9]+"})
+            )
+          for: 15m
+          labels:
+            severity: critical
         - alert: CNPGWalArchivingStalled
           annotations:
             description: "{{ $value }} WAL segments of ${CNPG_NAME:=${APP}}-postgres wait for the object store. Examine the ContinuousArchiving condition of the cluster."

@@ -30,6 +30,9 @@ spec:
       CNPG_OWNER: obsidian_mcp
       CNPG_PASSWORD_ITEM: obsidian-mcp
       CNPG_PASSWORD_PROPERTY: db_password
+      # At 256Mi the backup sidecar stopped in the middle of 5 backups after
+      # 2026-11-25 ("error reading from server: EOF"), like litellm before #711.
+      CNPG_SIDECAR_MEMORY_LIMIT: 1Gi
       VOLSYNC_CLAIM: syncthing
       VOLSYNC_CAPACITY: 5Gi
     substituteFrom:

@@ -1,0 +1,29 @@
+---
+# The services of the NAS that the cluster needs. The ping of the NAS (probe
+# devices) stays green when an app of the NAS is stopped: on 2026-12-04, MinIO
+# did not start after a restart of the NAS, and the Postgres backups failed for
+# 21 hours with no alert.
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: nas-rules
+  labels:
+    prometheus: k8s
+    role: alert-rules
+spec:
+  groups:
+    - name: nas.rules
+      rules:
+        - alert: NasMinioDown
+          annotations:
+            summary: >-
+              MinIO on the NAS does not answer. The Postgres clusters cannot
+              archive WAL or make a base backup. Examine the MinIO app on
+              TrueNAS: after a restart of the NAS, it can stay stopped.
+          # The probe nas-minio of blackbox-exporter (probes.yaml).
+          expr: |
+            probe_success{job="probe/observability/nas-minio"} == 0
+          for: 5m
+          labels:
+            severity: critical
