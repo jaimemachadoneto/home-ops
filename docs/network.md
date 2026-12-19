@@ -2,7 +2,7 @@
 
 > **Stack:** UniFi (UCG-Fiber) · 6 VLANs · Kubernetes · Cilium Gateway API · cert-manager · Let's Encrypt DNS-01 (Cloudflare) · Home Assistant (dual-homed: Services + IoT)
 
-> **Status: target-state design — not yet implemented.** This document describes a planned redesign of the home network and is **not** the cluster's current configuration. Today the cluster runs on a flat `10.30.0.0/16` network (e.g. nodes like `10.30.4.1`, gateway `10.30.0.1`, kube-api VIP `10.30.6.50`, Cilium LB pool `10.30.6.30-199`), IoT devices are on VLAN 303 (`10.1.3.0/24` via multus, see `kubernetes/apps/network/multus/networks/iot.yaml`), a VPN macvlan already exists (`kubernetes/apps/network/multus/networks/vpn.yaml`, gateway `10.30.50.50` / `vpntor.${SECRET_DOMAIN}`), and ingress is handled by ingress-nginx (`kubernetes/apps/network/ingress-nginx/`) rather than Cilium Gateway API. Use this document as the reference target when planning the migration.
+> **Status: target-state design — not yet implemented.** This document describes a planned redesign of the home network and is **not** the cluster's current configuration. Today the cluster runs on a flat `10.30.0.0/16` network (e.g. Kubernetes nodes like `10.30.4.1`, gateway `10.30.0.1`, kube-api VIP `10.30.6.50`, Cilium LB pool `10.30.6.30-199`), IoT devices are on VLAN 303 (`10.1.3.0/24` via multus, see `kubernetes/apps/network/multus/networks/iot.yaml`), a VPN macvlan already exists (`kubernetes/apps/network/multus/networks/vpn.yaml`, gateway `10.30.50.50` / `vpntor.${SECRET_DOMAIN}`), and ingress is handled by ingress-nginx (`kubernetes/apps/network/ingress-nginx/`) rather than Cilium Gateway API. Use this document as the reference target when planning the migration.
 
 ---
 
@@ -37,12 +37,13 @@ UCG-Fiber (PPPoE — Digi Spain)
     ├── VLAN 30  — Media       10.30.30.0/23   (TVs, Alexas, streaming sticks)
     ├── VLAN 40  — Guest       10.30.40.0/23   (Isolated internet-only)
     ├── VLAN 50  — Services    10.30.50.0/23   (K8s nodes, NAS, HA VM, Plex VM)
-    └── VLAN 98  — Management  10.30.2.0/23   (UCG, switches, APs, Proxmox nodes)
+    ├── VLAN 70  — AI Agents    10.30.70.0/24  (AI agents; no firewall rules are documented yet)
+    └── Management (untagged)  10.30.3.0/24   (UCG, switches, APs, Proxmox nodes)
 
-Proxmox Cluster (Management VLAN 98)
-    ├── 10.30.3.2 — Proxmox node 1
-    ├── 10.30.3.3 — Proxmox node 2
-    └── 10.30.3.5 — Proxmox node 4 (jmn-medusa)
+Proxmox Cluster (Management network, untagged)
+    ├── 10.30.3.2 — Proxmox node `tiny`
+    ├── 10.30.3.3 — Proxmox node `ares`
+    └── 10.30.3.5 — Proxmox node `jmn-medusa`
     VMs run in Services VLAN 50 and dual-homed into IoT VLAN 20 (HA only)
 
 Kubernetes Cluster (Services VLAN 50)
@@ -82,19 +83,20 @@ How clients reach services:
 | 30 | Media | 10.30.30.0/23 | 10.30.30.1 | 10.30.30.10–10.30.31.200 | TVs, Alexas, streaming sticks |
 | 40 | Guest | 10.30.40.0/23 | 10.30.40.1 | 10.30.40.10–10.30.41.200 | Visitor wifi, isolated |
 | 50 | Services | 10.30.50.0/23 | 10.30.50.1 | 10.30.50.101–10.30.51.150 | K8s, NAS, HA, Plex |
-| 98 | Management | 10.30.2.0/23 | 10.30.2.1 | 10.30.2.10–10.30.3.1 | UCG, switches, APs, Proxmox |
+| untagged | Management | 10.30.3.0/24 | 10.30.3.1 | not documented | UCG, switches, APs, Proxmox |
+| 70 | AI Agents | 10.30.70.0/24 | 10.30.70.1 | not documented | Holds AI agents. No firewall rules are documented yet. |
 
 ### Reserved Static IPs
 
-**VLAN 98 — Management**
+**Management (untagged)**
 
 | IP | Role |
 |---|---|
-| 10.30.2.1 | UCG-Fiber |
-| 10.30.2.2–9 | Switches, APs |
-| 10.30.3.2 | Proxmox node 1 |
-| 10.30.3.3 | Proxmox node 2 |
-| 10.30.3.5 | Proxmox node 4 (jmn-medusa) |
+| 10.30.3.1 | UCG-Fiber |
+| not documented | Switches, APs |
+| 10.30.3.2 | Proxmox node `tiny` (gateway 10.30.3.1) |
+| 10.30.3.3 | Proxmox node `ares` (gateway 10.30.3.1) |
+| 10.30.3.5 | Proxmox node `jmn-medusa` (gateway 10.30.3.1) |
 
 **VLAN 50 — Services**
 
@@ -131,7 +133,7 @@ How clients reach services:
 | 30 Media | Corporate | Off | 10.30.30.1 |
 | 40 Guest | Guest | On | 1.1.1.1, 8.8.8.8 |
 | 50 Services | Corporate | Off | 10.30.50.1 |
-| 98 Management | Corporate | Off | 10.30.2.1 |
+| Management (untagged) | Corporate | Off | 10.30.3.1 |
 
 Guest VLAN uses public DNS directly — no custom records needed there.
 
@@ -144,23 +146,23 @@ Guest VLAN uses public DNS directly — no custom records needed there.
 | JaimeNet-Media | Media (30) | 2.4 + 5 GHz | WPA2/WPA3 |
 | JaimeNet-Guest | Guest (40) | 2.4 + 5 GHz | WPA2, client isolation ON |
 
-Management (98) — wired only, no SSID.
+Management — wired only, no SSID.
 Services (50) — wired only, no SSID.
 
 ### 3.3 Switch Port Profiles
 
 | Profile | Mode | Native VLAN | Tagged VLANs |
 |---|---|---|---|
-| Management only | Access | 98 | — |
-| Trunk (uplinks) | Trunk | — | 10, 20, 30, 40, 50, 98 |
+| Management only | Access | untagged | — |
+| Trunk (uplinks) | Trunk | — | 10, 20, 30, 40, 50, 70 |
 | K8s Node | Access | 50 | — |
 | NAS | Access | 50 | — |
 | Plex VM | Access | 50 | — |
 | Desktop (Main) | Access | 10 | — |
-| Proxmox host | Trunk | 98 | 50, 20 |
+| Proxmox node | Trunk | untagged | 50, 20 |
 | TV / streaming device | Access | 30 | — |
 
-The Proxmox host switch port trunks VLANs 98 (its own management IP), 50 (K8s and HA primary NIC), and 20 (HA IoT subinterface).
+The switch port of a Proxmox node is a trunk. It carries the untagged Management network (the management IP of the node) and VLANs 50 (K8s and HA primary NIC) and 20 (HA IoT subinterface).
 
 ### 3.4 DHCP Reservations
 
@@ -207,7 +209,7 @@ UniFi → Settings → DNS → Local DNS Records
 
 ### 4.3 Verify Resolution
 
-From any device on VLANs 10, 20, 30, 50, or 98:
+From any device on VLANs 10, 20, 30, 50:
 
 ```bash
 nslookup plex.${SECRET_DOMAIN}
@@ -223,12 +225,12 @@ HA runs as a Docker container on a Linux VM hosted on Proxmox. It needs:
 - **VLAN 50 (Services):** default gateway, internet access, exposed via Gateway
 - **VLAN 20 (IoT):** direct on-link access to all IoT devices
 
-It does **not** need VLANs 10, 30, 40, or 98. Main and Media users reach HA via `home.${SECRET_DOMAIN}` through the Gateway.
+It does **not** need VLANs 10, 30, 40, or Management. Main and Media users reach HA via `home.${SECRET_DOMAIN}` through the Gateway.
 
 ### 5.1 Architecture
 
 ```text
-Proxmox Node (VLAN 98: 10.30.3.x)
+Proxmox Node (Management, untagged: 10.30.3.x)
 └── Home Assistant VM
       └── eth0 (trunk: VLAN 50 + VLAN 20)
             ├── eth0.50  →  10.30.50.5/23   Services (default GW: 10.30.50.1)
@@ -519,7 +521,7 @@ spec:
       tls:
         mode: Terminate
         certificateRefs:
-          - name: jaimenet-wildcard-tls
+          - name: home-ops-jmn-tls
             namespace: networking
       allowedRoutes:
         namespaces:
@@ -602,10 +604,10 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: jaimenet-wildcard
+  name: home-ops-jmn-dev
   namespace: networking
 spec:
-  secretName: jaimenet-wildcard-tls
+  secretName: home-ops-jmn-tls
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer
@@ -731,17 +733,17 @@ Priority:    Lowest
 |---|---|---|---|
 | Main (10) | Gateway (10.30.50.200) | 443, 80 | All services via Gateway |
 | Main (10) | Syncthing (10.30.50.209) | 22000 TCP+UDP | Notes sync from the PC and the phone ([syncthing.md](syncthing.md)) |
-| Main (10) | Management (98) | 8006, 22 | Direct Proxmox/UCG admin |
+| Main (10) | Management | 8006, 22 | Direct Proxmox/UCG admin |
 | Main (10) | IoT (20) | 5353/UDP | mDNS |
 | Media (30) | Gateway (10.30.50.200) | 443 | Plex + all Services via Gateway |
-| Management (98) | Services (50) | 22 | VM management from Proxmox |
-| Management (98) | Internet | any | Updates, VPN, firmware |
+| Management | Services (50) | 22 | VM management from Proxmox |
+| Management | Internet | any | Updates, VPN, firmware |
 | Services (50) | Internet | any | Image pulls, cert issuance |
 | HA (10.30.50.5) | IoT (20) | any | On-link via eth0.20 — no rule needed |
 | IoT (20) | HA Services IP (10.30.50.5) | — | **Blocked** |
 | IoT (20) | Services (50) | — | **Blocked** |
-| IoT (20) | Management (98) | — | **Blocked** |
-| Media (30) | Management (98) | — | **Blocked** |
+| IoT (20) | Management | — | **Blocked** |
+| Media (30) | Management | — | **Blocked** |
 | Media (30) | IoT (20) | — | **Blocked** |
 | Guest (40) | All internal | — | **Blocked** |
 
@@ -754,7 +756,7 @@ Priority:    Lowest
 | Media (30) | Yes | Streaming services, app updates |
 | Guest (40) | Yes | Isolated |
 | Services (50) | Yes | Image pulls, cert issuance |
-| Management (98) | Yes | Updates, VPN, firmware |
+| Management | Yes | Updates, VPN, firmware |
 
 ### 11.4 External Access to ${SECRET_DOMAIN}
 
@@ -822,14 +824,14 @@ Connect to `JaimeNet-Media` SSID or assign a wired port to VLAN 30. Configure Pl
 ### Renew Wildcard Certificate (Manual)
 
 ```bash
-kubectl annotate certificate jaimenet-wildcard -n networking \
+kubectl annotate certificate home-ops-jmn-dev -n networking \
   cert-manager.io/force-renewal="true"
 ```
 
 ### Debug TLS Issues
 
 ```bash
-kubectl describe certificate jaimenet-wildcard -n networking
+kubectl describe certificate home-ops-jmn-dev -n networking
 kubectl get order,challenge -n networking
 dig TXT _acme-challenge.${SECRET_DOMAIN} @1.1.1.1
 ```

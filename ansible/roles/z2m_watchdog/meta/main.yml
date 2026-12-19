@@ -1,6 +1,7 @@
 ---
 galaxy_info:
   role_name: z2m_watchdog
+  author: jaime
   description: >-
     Watchdog for Zigbee2MQTT on Alpine/OpenRC LXC containers. Probes health over
     MQTT, restarts the service on sustained failure and reboots the container if

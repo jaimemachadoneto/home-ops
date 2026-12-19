@@ -1,0 +1,4 @@
+---
+skip_list:
+  # The z2m_watchdog role keeps its private variables with a _z2m_ prefix.
+  - var-naming[no-role-prefix]
