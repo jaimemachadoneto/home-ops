@@ -481,32 +481,16 @@ entries:
       negate: false
       timeout: 30
 
-  # --- VPN UI (external-ingresses/vpn-ui-httproute)
+  # --- VPN UI (retired): state absent deletes the provider and the application.
+  # The policy binding goes with the application, so it has no entry.
   - model: authentik_providers_proxy.proxyprovider
-    id: provider-vpn-ui
+    state: absent
     identifiers:
       name: vpn-ui
-    attrs:
-      <<: *forward-auth
-      external_host: https://vpn-ui.${SECRET_DOMAIN}
   - model: authentik_core.application
-    id: app-vpn-ui
+    state: absent
     identifiers:
       slug: vpn-ui
-    attrs:
-      name: VPN UI
-      provider: !KeyOf provider-vpn-ui
-      meta_launch_url: https://vpn-ui.${SECRET_DOMAIN}
-      policy_engine_mode: any
-  - model: authentik_policies.policybinding
-    identifiers:
-      target: !KeyOf app-vpn-ui
-      group: !Find [authentik_core.group, [name, authentik Admins]]
-      order: 0
-    attrs:
-      enabled: true
-      negate: false
-      timeout: 30
 
   # --- VPN Torrent (external-ingresses/vpn-torrent-httproute)
   - model: authentik_providers_proxy.proxyprovider
@@ -1068,7 +1052,6 @@ entries:
         - !KeyOf provider-zigmqtt-casa
         - !KeyOf provider-zigmqtt-garagem
         - !KeyOf provider-zigbee-casa-radio
-        - !KeyOf provider-vpn-ui
         - !KeyOf provider-syncthing
         - !KeyOf provider-notes-mcp
         - !KeyOf provider-vpn-torrent

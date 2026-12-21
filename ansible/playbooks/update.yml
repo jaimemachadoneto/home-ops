@@ -1,0 +1,74 @@
+---
+# Update the guests: install the newest packages of the current release.
+# The playbook never reboots. The report at the end tells the operator what to
+# restart. The Proxmox nodes have their own playbook (update-proxmox).
+- name: Update the apt guests
+  hosts: lxc:&apt
+  become: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  tasks:
+    - name: Update the package lists
+      ansible.builtin.apt:
+        update_cache: true
+
+    # Keep the config files of the host when a package ships a new one.
+    - name: Install the newest packages
+      ansible.builtin.apt:
+        upgrade: full
+        dpkg_options: force-confold,force-confdef
+
+    - name: Remove the packages that nothing needs
+      ansible.builtin.apt:
+        autoremove: true
+
+- name: Update the Alpine guests
+  hosts: lxc:&alpine
+  become: true
+  tasks:
+    - name: Install the newest packages
+      community.general.apk:
+        update_cache: true
+        upgrade: true
+
+    # A bridge that does not run after the update must fail the job.
+    # The retries give a service that restarts after the update time to start.
+    - name: Make sure that the zigbee2mqtt service runs
+      ansible.builtin.command: rc-service zigbee2mqtt status
+      register: z2m_status
+      until: z2m_status.rc == 0
+      retries: 3
+      delay: 5
+      changed_when: false
+      check_mode: false
+      when: inventory_hostname in groups['zigbee2mqtt']
+
+- name: Report what needs a restart
+  hosts: lxc
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Look for the reboot-required file
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    # check_mode is off because the task only reads. Without it, a dry run
+    # shows no report. The filter hides the mappings that are not libraries.
+    - name: List the processes that map a deleted file
+      ansible.builtin.shell: |
+        for m in /proc/[0-9]*/maps; do
+          d=${m%/maps}
+          if awk '/\(deleted\)/ && !/\/dev\// && !/\/memfd:/ && !/\/SYSV/ {f=1} END {exit !f}' "$m" 2>/dev/null; then
+            echo "${d#/proc/} $(cat "$d/comm" 2>/dev/null)"
+          fi
+        done
+      register: deleted_maps
+      changed_when: false
+      check_mode: false
+
+    - name: Report the restart state
+      ansible.builtin.debug:
+        msg:
+          - "Reboot required: {{ reboot_required.stat.exists }}"
+          - "Processes that map a deleted file: {{ deleted_maps.stdout_lines | default([]) }}"

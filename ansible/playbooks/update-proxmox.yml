@@ -1,0 +1,154 @@
+---
+# Update the Proxmox nodes one at a time: install the newest packages of the
+# current release. Run it by hand only. The playbook never reboots and never
+# changes a kernel pin: jmn-medusa pins a kernel for the NVIDIA driver. The
+# report at the end tells the operator which node needs a reboot.
+- name: Update the Proxmox nodes
+  hosts: proxmox
+  become: true
+  # One node at a time. The first failed node stops the whole run.
+  serial: 1
+  max_fail_percentage: 0
+  any_errors_fatal: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  tasks:
+    # The read-only tasks run in check mode too, so a dry run shows the checks.
+    - name: Read the cluster state
+      ansible.builtin.command: pvecm status
+      register: pvecm_status
+      changed_when: false
+      check_mode: false
+
+    # An update of a node that is not in the quorum can break the cluster.
+    - name: Stop if the cluster is not quorate
+      ansible.builtin.assert:
+        that: pvecm_status.stdout is regex('Quorate:\s+Yes')
+        fail_msg: "The cluster is not quorate. Do not update {{ inventory_hostname }}."
+        success_msg: "The cluster is quorate."
+
+    # The section "Pinned kernel:" exists only when a kernel is pinned.
+    - name: Read the kernel pin before the update
+      ansible.builtin.shell: >-
+        set -o pipefail;
+        proxmox-boot-tool kernel list | awk '/^Pinned kernel:/ {getline; print}'
+      args:
+        executable: /bin/bash
+      register: pin_before
+      changed_when: false
+      check_mode: false
+
+    - name: Read the running kernel
+      ansible.builtin.command: uname -r
+      register: running_kernel
+      changed_when: false
+      check_mode: false
+
+    # Apt marks each kernel package as automatic. Autoremove could then remove
+    # the kernel that runs or the pinned kernel when the meta-package moves on.
+    # The task does not run in check mode, because it changes state.
+    # Nothing unmarks an old kernel, so remove old kernels by hand.
+    - name: Keep the running kernel and the pinned kernel
+      ansible.builtin.command:
+        argv: >-
+          {{ ['apt-mark', 'manual']
+          + ([running_kernel.stdout, pin_before.stdout] | select | unique
+          | map('regex_replace', '^(.*)$', 'proxmox-kernel-\1-signed') | list) }}
+      register: kernel_manual
+      changed_when: kernel_manual.stdout_lines | reject('search', 'already') | list | length > 0
+
+    - name: Update the package lists
+      ansible.builtin.apt:
+        update_cache: true
+
+    # Keep the config files of the node when a package ships a new one.
+    - name: Install the newest packages
+      ansible.builtin.apt:
+        upgrade: dist
+        dpkg_options: force-confold,force-confdef
+
+    - name: Remove the packages that nothing needs
+      ansible.builtin.apt:
+        autoremove: true
+
+    - name: Read the kernel pin after the update
+      ansible.builtin.shell: >-
+        set -o pipefail;
+        proxmox-boot-tool kernel list | awk '/^Pinned kernel:/ {getline; print}'
+      args:
+        executable: /bin/bash
+      register: pin_after
+      changed_when: false
+      check_mode: false
+
+    # The playbook does not repair a pin. The operator decides.
+    - name: Stop if the kernel pin changed
+      ansible.builtin.assert:
+        that: pin_after.stdout == pin_before.stdout
+        fail_msg: >-
+          The kernel pin of {{ inventory_hostname }} changed from
+          "{{ pin_before.stdout }}" to "{{ pin_after.stdout }}".
+        success_msg: "The kernel pin did not change: '{{ pin_after.stdout }}'."
+
+    # Autoremove must not remove the pinned kernel.
+    - name: Make sure that the pinned kernel is still installed
+      ansible.builtin.command: >-
+        dpkg-query -W -f='${Status}' proxmox-kernel-{{ pin_after.stdout }}-signed
+      register: pin_installed
+      changed_when: false
+      check_mode: false
+      failed_when: "'install ok installed' not in pin_installed.stdout"
+      when: pin_after.stdout | length > 0
+
+    - name: Read the installed kernels
+      ansible.builtin.shell: >-
+        set -o pipefail;
+        proxmox-boot-tool kernel list | grep -E '^[0-9]+\..*-pve$' | sort -Vu
+      args:
+        executable: /bin/bash
+      register: kernels
+      changed_when: false
+      check_mode: false
+
+    # A pinned kernel boots next. Without a pin, the newest kernel boots next.
+    - name: Find the kernel that boots next
+      ansible.builtin.set_fact:
+        next_kernel: "{{ pin_after.stdout if pin_after.stdout else kernels.stdout_lines | last }}"
+
+    # A node without dkms has no module to build. The task is read-only.
+    - name: Read the DKMS modules
+      ansible.builtin.shell: >-
+        command -v dkms >/dev/null || exit 0; dkms status
+      args:
+        executable: /bin/bash
+      register: dkms_status
+      changed_when: false
+      check_mode: false
+
+    # A reboot into a kernel without the module would lose the driver.
+    - name: Stop if a DKMS module is not built for the kernel that boots next
+      ansible.builtin.assert:
+        that: >-
+          dkms_status.stdout_lines
+          | select('match', ((item ~ ', ' ~ next_kernel ~ ', ') | regex_escape) ~ '.*: installed')
+          | list | length > 0
+        fail_msg: >-
+          {{ inventory_hostname }}: the DKMS module {{ item }} is not installed for
+          the kernel {{ next_kernel }}. Pin the running kernel with
+          "proxmox-boot-tool kernel pin {{ running_kernel.stdout }}" before a reboot.
+        success_msg: "The DKMS module {{ item }} is installed for {{ next_kernel }}."
+      # A line without a kernel ("<module>/<version>: added") also names a module.
+      loop: "{{ dkms_status.stdout_lines | map('regex_replace', '^([^,:]+)[,:].*$', '\\1') | unique | list }}"
+
+    - name: Look for the reboot-required file
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: Report the reboot state
+      ansible.builtin.debug:
+        msg:
+          - "Running kernel: {{ running_kernel.stdout }}"
+          - "Kernel that boots next: {{ next_kernel }}"
+          - "Reboot needed for the kernel: {{ running_kernel.stdout != next_kernel }}"
+          - "Reboot required: {{ reboot_required.stat.exists }}"
