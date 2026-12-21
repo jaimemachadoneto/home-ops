@@ -30,6 +30,23 @@ spec:
       static:
         - nas.jaimenet.com:2049
 ---
+# MinIO on the NAS holds the Postgres backups and WAL archive of each CNPG
+# cluster. The ping of the NAS (probe devices) cannot see a stopped MinIO.
+# The alert NasMinioDown (kube-prometheus-stack) reads this probe.
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: nas-minio
+spec:
+  module: http_2xx
+  prober:
+    url: blackbox-exporter.observability.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - http://nas.${SECRET_DOMAIN}:9000/minio/health/live
+---
 # The AI host (hosts/ai/). Gatus is not deployed, so these probes feed the
 # alerts AiHostOllamaDown and AiHostTeiDown (kube-prometheus-stack). The embedding
 # servers must answer: without one, the Paperless MCP search uses words only.
