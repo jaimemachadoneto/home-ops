@@ -25,6 +25,7 @@ configMapGenerator:
     files:
       - ./resources/personas/shared-agents.md
       - ./resources/personas/shared-memory.md
+      - ./resources/personas/shared-tools.md
       - ./resources/personas/soul-default.md
       - ./resources/personas/soul-dev.md
       - ./resources/personas/soul-house.md
