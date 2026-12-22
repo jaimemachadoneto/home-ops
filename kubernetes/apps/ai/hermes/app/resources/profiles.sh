@@ -137,10 +137,12 @@ profile() {
   set_key stt.language ""
   # The SOUL holds the rules for relayed requests and approvals, so git owns
   # it: the agent part, then the shared parts. web has no memory and gives
-  # no tasks, and kid has its own memory part.
+  # no tasks, and kid has its own memory part. The profiles with the terminal
+  # (SHELL_TOOLS below) also get the rule for programs from Nix.
   case $name in
     web) parts= ;;
     kid) parts=$SEEDS/shared-agents.md ;;
+    default | infra | dev) parts="$SEEDS/shared-memory.md $SEEDS/shared-agents.md $SEEDS/shared-tools.md" ;;
     *) parts="$SEEDS/shared-memory.md $SEEDS/shared-agents.md" ;;
   esac
   # shellcheck disable=SC2086 # parts is a list of paths without spaces.
