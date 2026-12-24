@@ -144,7 +144,7 @@ spec:
             # The volume at /nix must hold the store before Nix runs, so the copy has its own
             # step with the volume at /data.
             - name: copy-closure
-              image: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-26e782f3b4a9d97fac55440aa0d4ee7bf84f4620@sha256:5fef06d6c77cc5c13502e84df560a0aa15f8f75be44a9d362c14f13a377bed9e
+              image: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-c0710b816b8ab241d8099563b5f00311630e0e46@sha256:6c89592272a436a305c548f5631efe5c74a4af0db6934e4236de22238a97e698
               command: [/bin/nix-base-build, copy]
               env:
                 - name: NIX_BASE_TARGET
@@ -169,7 +169,7 @@ spec:
             # Only this step has the GitHub token. It clones into the volume `work`. The next
             # step runs code of these repositories, so it must not have the token.
             - name: clone
-              image: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-26e782f3b4a9d97fac55440aa0d4ee7bf84f4620@sha256:5fef06d6c77cc5c13502e84df560a0aa15f8f75be44a9d362c14f13a377bed9e
+              image: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-c0710b816b8ab241d8099563b5f00311630e0e46@sha256:6c89592272a436a305c548f5631efe5c74a4af0db6934e4236de22238a97e698
               command: [/bin/nix-base-build, clone]
               env:
                 # Owner and name, in this order. Add a repository here to put its shell in
@@ -202,7 +202,7 @@ spec:
             # mounts are the same as in a sandbox, so the paths in the store are real. This
             # step has no token, so the flake inputs of the shells must be public.
             - name: warm
-              image: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-26e782f3b4a9d97fac55440aa0d4ee7bf84f4620@sha256:5fef06d6c77cc5c13502e84df560a0aa15f8f75be44a9d362c14f13a377bed9e
+              image: ghcr.io/jaimemachadoneto/hermes-sandbox:sha-c0710b816b8ab241d8099563b5f00311630e0e46@sha256:6c89592272a436a305c548f5631efe5c74a4af0db6934e4236de22238a97e698
               command: [/bin/nix-base-build, warm]
               env:
                 - name: NIX_BASE_REPOS
