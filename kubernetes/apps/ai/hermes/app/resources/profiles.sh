@@ -254,7 +254,7 @@ toolsets() {
 
 # shellcheck disable=SC2086 # Each list is one toolset for each word.
 {
-  toolsets default $SHELL_TOOLS
+  toolsets default $SHELL_TOOLS browser
   toolsets infra $SHELL_TOOLS
   toolsets dev $SHELL_TOOLS web browser
   toolsets personal $BASE
@@ -263,6 +263,13 @@ toolsets() {
   toolsets house $BASE
   toolsets kid $BASE
 }
+
+# The browser of default and dev runs on a screen in the sandbox of the session
+# (hermes-k8s ticket 26), away from the tokens of the Hermes pod. "terminal"
+# refuses to start it when the sandbox cannot host it, and never falls back to
+# the Hermes pod.
+hreq default bot_desktop.placement terminal
+hreq dev bot_desktop.placement terminal
 
 # handoffs PROFILE AGENTS_JSON: the agents that the profile can give a task
 # to, a boundary setting at each start. Each agent decides in its SOUL what it
