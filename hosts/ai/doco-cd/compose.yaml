@@ -11,7 +11,7 @@ services:
     container_name: doco-cd
     # Pinned by digest: this container holds the docker socket, so a silent
     # replacement of the image is a root-level risk. Bump the digest by hand.
-    image: ghcr.io/kimdre/doco-cd:latest@sha256:a897235a813f0d5cc9324d06724a1e2dea0bede9e3e149dac7702207449df7c4
+    image: ghcr.io/kimdre/doco-cd:latest@sha256:33a8660fdc6670fcbdb101020d80b4a852b0ee86febc0ba9bba2ba0dcfd21173
     restart: unless-stopped
     environment:
       TZ: Europe/Madrid
