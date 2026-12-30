@@ -12,7 +12,7 @@ metadata:
 spec:
   alias: flux
   workload:
-    image: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp:v0.64.0@sha256:b46002c29618df79b708872c9380129481afd17ad1423940cc3b16b81f4282fe
+    image: ghcr.io/controlplaneio-fluxcd/flux-operator-mcp:v0.66.0@sha256:1a216bed2a583132d105aee7271f1e470a781cb4d738659476221359e8699804
     port: 8080
     args:
       - serve
