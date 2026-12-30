@@ -24,7 +24,7 @@ spec:
     # litellm-operator). After the merge, run the follow-up command in
     # docs/ai.md, "Outlook MCP: an update needs a follow-up command".
     # renovate: datasource=docker depName=ghcr.io/softeria/ms-365-mcp-server
-    image: ghcr.io/softeria/ms-365-mcp-server:0.196.1@sha256:8516f98458afdd55cbbc5d59624f58bf0b4d8631d0160d1e223028f48ebba65d
+    image: ghcr.io/softeria/ms-365-mcp-server:0.209.1@sha256:9861ec4fd04a035896999fe6d0c0eead9b303300edade7c4633b3fb95d9a85e3
     port: 8000
     path: /mcp
     command:
