@@ -12,7 +12,7 @@ spec:
   alias: web_search
   workload:
     # renovate: datasource=docker depName=docker.io/isokoliuk/mcp-searxng
-    image: docker.io/isokoliuk/mcp-searxng:2.12.0@sha256:75b5e1d71b2659b6f170bf2ffee7567a68d7d9f16c7ed122b35c29b0f291f330
+    image: docker.io/isokoliuk/mcp-searxng:2.16.0@sha256:7d7f87aee513f5a9fdd8018a5fc2e3286383a23fd613159459db1cacea940f04
     port: 8000
     path: /mcp
     env:
