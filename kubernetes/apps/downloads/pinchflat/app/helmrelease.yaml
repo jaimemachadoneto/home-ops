@@ -39,10 +39,15 @@ spec:
           app:
             image:
               repository: ghcr.io/kieraneglin/pinchflat
-              tag: v2025.6.6@sha256:bda3091e59af351e5e928930c680a6ebe2cde728949e36c11000b9827ee2ed51
+              # v2025.9.26 has no tag in ghcr: "latest" is that build (revision
+              # 0688e88). It adds Deno. Without Deno, yt-dlp cannot solve the
+              # YouTube JS challenges and downloads fail with HTTP 403.
+              tag: latest@sha256:01b4f98aabaf3f5fe394213f7a32578c9e84e42080f52e2f8334021a4473b202
             env:
               TZ: Europe/Madrid
               TZ_DATA_DIR: /tmp/elixir_tz_data
+              # uid 1000 has no home directory: keep the Deno cache on /tmp.
+              DENO_DIR: /tmp/deno
               PORT: &port 80
             probes:
               liveness: &probes
