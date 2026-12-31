@@ -59,7 +59,10 @@ spec:
               readiness: *probes
             securityContext:
               allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
+              # Pinchflat updates /usr/local/bin/yt-dlp every day. With a
+              # read-only root file system the update fails, and the old
+              # yt-dlp cannot read YouTube channels.
+              readOnlyRootFilesystem: false
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
