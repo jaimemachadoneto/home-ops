@@ -44,7 +44,7 @@ spec:
           app:
             image:
               repository: ghcr.io/recyclarr/recyclarr
-              tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
+              tag: 9.5.0@sha256:c792ffbd6c5c94dffa383bb057a05e9bee41be02dd4c6f060a5eaefa3f8468da
             env:
               TZ: Europe/Madrid
             envFrom:
