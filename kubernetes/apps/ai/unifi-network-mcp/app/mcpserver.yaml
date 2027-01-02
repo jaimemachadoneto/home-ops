@@ -13,7 +13,7 @@ spec:
   alias: unifi_network
   workload:
     # renovate: datasource=docker depName=ghcr.io/sirkirby/unifi-network-mcp
-    image: ghcr.io/sirkirby/unifi-network-mcp:0.53.2@sha256:ed4bde12d26624c224145db92b10e43eb2263650fb9ca79a462c10611693dbf0
+    image: ghcr.io/sirkirby/unifi-network-mcp:0.67.2@sha256:91c4896adba15cecdf15965ae66afaa9b910bfdac0bed01534ece03e0ee0cf1b
     port: 3000
     automountServiceAccountToken: false
     env:
